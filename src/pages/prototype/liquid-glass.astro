@@ -1,0 +1,179 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import LiquidGlass from '../../components/LiquidGlass.astro';
+
+const accents = [
+  { id: 'gold', label: 'Gold', color: 'var(--gold)' },
+  { id: 'ice', label: 'Ice blue', color: '#8fc7ef' },
+  { id: 'sage', label: 'Sage', color: '#a5cca7' },
+  { id: 'rose', label: 'Rose', color: '#e8a6be' },
+];
+const accentColors = Object.fromEntries(
+  accents.map(({ id, color }) => [`--demo-${id}`, color]),
+);
+
+const gradients = [
+  {
+    id: 'bloom',
+    title: 'Off-center bloom',
+    description: 'A glow from the left fades across the glass.',
+  },
+  {
+    id: 'diagonal',
+    title: 'Diagonal',
+    description: 'Light crosses the card from the upper left.',
+  },
+  {
+    id: 'vertical',
+    title: 'Vertical',
+    description: 'An even wash fades from the top edge.',
+  },
+  {
+    id: 'halo',
+    title: 'Corner halo',
+    description: 'A soft pool of light sits in the upper-right corner.',
+  },
+  {
+    id: 'clear',
+    title: 'Clear',
+    description: 'A clear face with light concentrated at the glass rim.',
+  },
+] as const;
+---
+
+<Layout title="Liquid Glass demo">
+  <div class="wrap page-content glass-demo" style={accentColors}>
+    <header class="page-header">
+      <h1>Liquid Glass</h1>
+      <p>
+        Try an accent to see it across all five treatments. Scroll to see how
+        the glass bends the stationary dot paper around each rim.
+      </p>
+    </header>
+    <fieldset class="accents">
+      <legend>Accent color</legend>
+      {accents.map(({ id, label }, index) => (
+        <label style={`--swatch: var(--demo-${id})`}>
+          <input
+            type="radio"
+            name="glass-accent"
+            value={id}
+            checked={index === 0}
+          />
+          {label}
+        </label>
+      ))}
+    </fieldset>
+    <div class="demo-grid">
+      {gradients.map(({ id, title, description }) => (
+        <div class="demo-sample">
+          <h2>{title}</h2>
+          <p class="sample-description">{description}</p>
+          <LiquidGlass
+            as="article"
+            class="demo-card"
+            accent="var(--demo-accent)"
+            gradient={id}
+          >
+            <h3>Technology help for work and home</h3>
+            <p>
+              Websites, apps, and automations for businesses. Smart home and
+              Apple device help for individuals.
+            </p>
+          </LiquidGlass>
+        </div>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .glass-demo {
+    --demo-accent: var(--demo-gold);
+  }
+
+  .glass-demo:has([value='ice']:checked) {
+    --demo-accent: var(--demo-ice);
+  }
+
+  .glass-demo:has([value='sage']:checked) {
+    --demo-accent: var(--demo-sage);
+  }
+
+  .glass-demo:has([value='rose']:checked) {
+    --demo-accent: var(--demo-rose);
+  }
+
+  .accents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.375rem;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .accents legend {
+    padding: 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .accents label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .accents input {
+    margin: 0;
+    accent-color: var(--swatch);
+  }
+
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .demo-sample {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    gap: 0.5rem;
+  }
+
+  .demo-sample h2 {
+    font: 600 1.0625rem/1.4 var(--sans);
+    letter-spacing: normal;
+  }
+
+  .sample-description,
+  .demo-card p {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .demo-card {
+    display: grid;
+    align-content: center;
+    gap: 0.75rem;
+    min-height: 14rem;
+    margin-top: 0.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .demo-card h3 {
+    color: var(--glass-accent);
+    font: 450 clamp(1.75rem, 3vw, 2.75rem) / 1.05 var(--serif);
+    text-wrap: balance;
+  }
+
+  @media (max-width: 670px) {
+    .demo-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

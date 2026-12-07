@@ -1,136 +1,280 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
+import LiquidGlass from '../components/LiquidGlass.astro';
+import ConsultingServiceArt from '../components/ConsultingServiceArt.astro';
 import { site } from '../data/site';
-const services = [
+
+const categories = [
   {
-    icon: 'code',
-    title: 'Software that fits.',
-    description:
-      'Purposeful applications built around the way your business actually works.',
-    items: [
-      'Web application development',
-      'Python & Django',
-      'Existing application improvements',
+    id: 'professional',
+    jumpLabel: 'Professional',
+    accent: 'var(--gold)',
+    title: 'Professional consulting',
+    contact: 'Discuss a project',
+    subject: 'Consulting project',
+    services: [
+      {
+        art: 'website',
+        title: 'Website design & development',
+        description:
+          'I build and refresh websites, from landing pages and portfolios to business sites that explain what you do and make it easy to get in touch.',
+      },
+      {
+        art: 'apps',
+        title: 'Custom apps & internal tools',
+        description:
+          'I build web apps and dashboards for work your team manages across spreadsheets and email. I can also improve an app you already use.',
+      },
+      {
+        art: 'automation',
+        title: 'Integrations & automation',
+        description:
+          'I connect tools you already use and automate recurring tasks like copying records between systems or pulling together a weekly report.',
+      },
+      {
+        art: 'planning',
+        title: 'Technical planning sessions',
+        description:
+          'Bring a project idea or a decision you’re stuck on. We’ll talk through platform options, what to build first, and what it would take to get started.',
+      },
+      {
+        art: 'handoff',
+        title: 'Website handoff & training',
+        description:
+          'Learn to update pages, swap images, and publish changes. We’ll walk through the edits your team makes most often on your own site.',
+      },
     ],
   },
   {
-    icon: 'spark',
-    title: 'Systems that connect.',
-    description:
-      'Help your tools talk to each other, so your team can spend less time moving information.',
-    items: [
-      'API & platform integrations',
-      'ERP & commerce workflows',
-      'Data flows & process automation',
+    id: 'personal',
+    jumpLabel: 'Personal',
+    accent: '#a5c5ad',
+    title: 'Personal tech help',
+    contact: 'Ask about personal tech help',
+    subject: 'Personal tech help',
+    services: [
+      {
+        art: 'smart-home',
+        title: 'Smart home setup',
+        description:
+          'I help you choose compatible devices, set up Apple Home, and build routines like turning off the lights at bedtime or sharing controls with your household.',
+      },
+      {
+        art: 'apple-training',
+        title: 'One-on-one Apple device training',
+        description:
+          'Bring your iPhone, iPad, or Mac and a few things you want to learn. We’ll practice with your device, from Photos and FaceTime to iCloud and accessibility settings.',
+      },
+      {
+        art: 'migration',
+        title: 'New device setup & migration',
+        description:
+          'I help move your photos, contacts, and files, reconnect the apps you use every day, and check that backups are working on your new device.',
+      },
+      {
+        art: 'wifi',
+        title: 'Home Wi-Fi & streaming help',
+        description:
+          'I help troubleshoot Wi-Fi dead spots and streaming interruptions, set up Apple TV, and get AirPlay working between your devices.',
+      },
+      {
+        art: 'family',
+        title: 'Family Apple setup',
+        description:
+          'I help set up Family Sharing, shared calendars, and Screen Time so everyone can use their own account and find what the household shares.',
+      },
     ],
   },
-  {
-    icon: 'music',
-    title: 'A path through the noise.',
-    description:
-      'A practical technical perspective, from the first requirements conversation to go-live.',
-    items: [
-      'Technical discovery & planning',
-      'Troubleshooting & implementation',
-      'Documentation & ongoing support',
-    ],
-  },
-];
+] as const;
 ---
 
 <Layout
   title={site.business}
-  description="KMA Consulting — software development, integrations, and practical technical guidance from Kyle Anderson."
+  description="Websites, apps, and automation for businesses, plus smart home setup and one-on-one Apple device help from Kyle Anderson."
 >
   <div class="wrap page-content">
-    <header class="page-header">
-      <p class="eyebrow">{site.business}</p>
-      <h1>
-        Your next challenge.
-        <br />
-        <em>A thoughtful solution.</em>
-      </h1>
-      <p>
-        I’m Kyle Anderson, a developer and technical consultant. I help turn
-        business problems into useful software, connected systems, and clearer
-        next steps.
-      </p>
-    </header>
-    <div class="service-grid">
-      {services.map((service) => (
-        <section class="service-card">
-          <Icon name={service.icon} size={28} />
-          <h2>{service.title}</h2>
-          <p>{service.description}</p>
-          <ul>
-            {service.items.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div class="consulting">
+      <LiquidGlass as="header" class="intro">
+        <h1>Technology help for work and home</h1>
+        <p>
+          I’m Kyle Anderson. I build websites, apps, and automations for
+          businesses, and help people set up smart homes and get more
+          comfortable with their Apple devices.
+        </p>
+      </LiquidGlass>
+
+      <nav class="service-jumps" aria-label="Jump to a consulting category">
+        {categories.map(({ id, jumpLabel, accent }) => (
+          <LiquidGlass
+            as="a"
+            class="service-jump"
+            href={`#${id}`}
+            accent={accent}
+          >
+            {jumpLabel}
+            <span class="down-arrow">
+              <Icon name="arrow" size={16} />
+            </span>
+          </LiquidGlass>
+        ))}
+      </nav>
+
+      <div class="service-categories">
+        {categories.map(({ id, title, accent, services, contact, subject }) => (
+          <section
+            class="service-category"
+            id={id}
+            aria-labelledby={`${id}-heading`}
+            tabindex="-1"
+          >
+            <h2 id={`${id}-heading`}>{title}</h2>
+            <ul class="service-grid" role="list">
+              {services.map((service) => (
+                <LiquidGlass as="li" class="service-card" accent={accent}>
+                  <ConsultingServiceArt kind={service.art} />
+                  <h3>{service.title}</h3>
+                  <p>{service.description}</p>
+                </LiquidGlass>
+              ))}
+            </ul>
+            <a
+              class="service-contact"
+              href={`mailto:${site.email}?subject=${encodeURIComponent(subject)}`}
+            >
+              {contact}
+              <Icon name="northeast" size={16} />
+            </a>
+          </section>
+        ))}
+      </div>
     </div>
-    <section class="process">
-      <div>
-        <p class="section-index">How we work together</p>
-        <h2>
-          Understand first.
-          <br />
-          <em>Build with purpose.</em>
-        </h2>
-      </div>
-      <div class="process-steps">
-        <div class="process-step">
-          <span>01</span>
-          <div>
-            <h3>Start with a conversation.</h3>
-            <p>
-              What’s working, what isn’t, and what would make a difference? We
-              start with the problem and the people using the system.
-            </p>
-          </div>
-        </div>
-        <div class="process-step">
-          <span>02</span>
-          <div>
-            <h3>Find a practical direction.</h3>
-            <p>
-              Define the scope, understand the constraints, and agree on a
-              sensible approach before the implementation begins.
-            </p>
-          </div>
-        </div>
-        <div class="process-step">
-          <span>03</span>
-          <div>
-            <h3>Build, refine, and hand over.</h3>
-            <p>
-              Stay in touch as the work takes shape. Test the result, document
-              the decisions, and make sure your team can use what we build.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="contact-panel">
-      <h2>
-        Tell me what you’re working on<span class="gold">.</span>
-      </h2>
-      <p>
-        A quick introduction, a stubborn technical problem, or an idea you’re
-        ready to explore. Send a little context about your project and what
-        you’d like to achieve.
-      </p>
-      <a
-        class="button"
-        href={`mailto:${site.email}?subject=${encodeURIComponent('A project for KMA consultant')}`}
-      >
-        Start a conversation <Icon name="northeast" size={18} />
-      </a>
-      <a class="contact-email" href={`mailto:${site.email}`}>
-        {site.email}
-      </a>
-    </section>
   </div>
 </Layout>
+
+<style>
+  .consulting {
+    --glass-gap: clamp(0.75rem, 2vw, 1.25rem);
+    display: grid;
+    gap: var(--glass-gap);
+    margin-top: clamp(1rem, 3vw, 2.25rem);
+  }
+
+  .intro {
+    padding: clamp(1.125rem, 3vw, 2.25rem);
+  }
+
+  .intro h1 {
+    font-size: clamp(2rem, 5.6vw, 4.5rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .intro p {
+    max-width: 62ch;
+    margin-top: 0.75rem;
+  }
+
+  .intro p,
+  .service-card p {
+    color: var(--muted);
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.65;
+  }
+
+  .service-categories {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    margin-top: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .service-category:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 6px;
+  }
+
+  .service-category h2 {
+    font-size: clamp(2rem, 4vw, 3.125rem);
+    letter-spacing: -0.025em;
+    margin-bottom: var(--glass-gap);
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--glass-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .service-card {
+    padding: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .service-card h3 {
+    color: var(--glass-accent);
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+    font-weight: 600;
+    line-height: 1.35;
+    margin-block: 0.875rem 0.375rem;
+  }
+
+  .service-card p {
+    font-size: 1rem;
+  }
+
+  .service-contact {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.75rem;
+    color: var(--gold);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .service-jumps {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .service-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .service-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .service-jumps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--glass-gap);
+    }
+
+    .service-jump {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      min-height: 44px;
+      padding-inline: 0.25rem;
+      color: var(--glass-accent);
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .down-arrow {
+      display: inline-flex;
+      transform: rotate(90deg);
+    }
+  }
+</style>

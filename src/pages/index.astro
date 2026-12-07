@@ -7,6 +7,7 @@ import SignalField from '../components/SignalField.astro';
 import Icon from '../components/Icon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostCard from '../components/PostCard.astro';
+import LiquidGlass from '../components/LiquidGlass.astro';
 import { site, projects } from '../data/site';
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -101,7 +102,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
       ))}
     </div>
   </section>
-  <section class="consulting-band wrap">
+  <LiquidGlass as="section" class="consulting-band wrap">
     <div class="consulting-mark" aria-hidden="true">
       ↗
     </div>
@@ -116,7 +117,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
     <a class="button button-outline" href="/consulting/">
       Let’s build something <Icon name="northeast" size={18} />
     </a>
-  </section>
+  </LiquidGlass>
   <section class="section wrap writing-section">
     <div class="section-heading">
       <div>

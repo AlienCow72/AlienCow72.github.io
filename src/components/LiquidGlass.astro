@@ -1,0 +1,110 @@
+---
+import type { Polymorphic } from 'astro/types';
+
+type GlassTag = 'a' | 'article' | 'aside' | 'div' | 'header' | 'li' | 'section';
+
+type Props<Tag extends GlassTag> = Polymorphic<{
+  as: Tag;
+  accent?: string;
+  gradient?: 'bloom' | 'diagonal' | 'vertical' | 'halo' | 'clear';
+}>;
+
+const {
+  as: Tag = 'div',
+  accent = 'var(--gold)',
+  gradient = 'bloom',
+  class: className,
+  style,
+  ...attributes
+} = Astro.props;
+const cardStyle =
+  typeof style === 'string'
+    ? `${style}; --glass-accent: ${accent}`
+    : { ...style, '--glass-accent': accent };
+---
+
+<Tag
+  {...attributes}
+  class:list={['liquid-glass', className]}
+  data-glass-gradient={gradient}
+  style={cardStyle}
+>
+  <canvas class="glass-rim" data-glass-rim aria-hidden="true"></canvas>
+  <slot />
+</Tag>
+
+<script>
+  import '../scripts/liquid-glass';
+</script>
+
+<style>
+  .liquid-glass {
+    --glass-radius: 32px;
+    --glass-corner-shape: squircle;
+    --glass-light: color-mix(in srgb, var(--glass-accent) 24%, transparent);
+    --glass-wash: color-mix(in srgb, var(--glass-accent) 9%, transparent);
+    --glass-preset: radial-gradient(
+      ellipse 92% 47% at 5% 37%,
+      color-mix(in srgb, var(--glass-accent) 18%, transparent),
+      color-mix(in srgb, var(--glass-accent) 10%, transparent) 43%,
+      color-mix(in srgb, var(--glass-accent) 3%, transparent) 73%,
+      transparent
+    );
+
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    border-radius: var(--glass-radius);
+    corner-shape: var(--glass-corner-shape);
+    background: var(--glass-fill, var(--glass-preset));
+    box-shadow:
+      inset 0 1px 1px color-mix(in srgb, var(--glass-accent) 45%, transparent),
+      inset 0 -1px 1px #0008,
+      0 12px 32px #12111452;
+  }
+
+  [data-glass-gradient='diagonal'] {
+    --glass-preset: linear-gradient(
+      125deg,
+      var(--glass-light),
+      transparent 56%,
+      var(--glass-wash)
+    );
+  }
+
+  [data-glass-gradient='vertical'] {
+    --glass-preset: linear-gradient(
+      180deg,
+      var(--glass-light),
+      var(--glass-wash) 34%,
+      transparent 72%
+    );
+  }
+
+  [data-glass-gradient='halo'] {
+    --glass-preset: radial-gradient(
+      ellipse at 88% 0%,
+      var(--glass-light),
+      transparent 68%
+    );
+  }
+
+  [data-glass-gradient='clear'] {
+    --glass-preset: none;
+  }
+
+  a.liquid-glass:is(:hover, :focus-visible) {
+    background-color: var(--glass-wash);
+  }
+
+  .glass-rim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+  }
+</style>
