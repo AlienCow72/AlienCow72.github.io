@@ -21,6 +21,7 @@ export const projects = [
     category: 'Integrations & development',
     year: '01',
     art: 'integration',
+    accent: 'var(--gold)',
     description:
       'Connecting financial platforms and tax providers through a more flexible integration platform.',
     tags: ['Python', 'Django', 'REST APIs'],
@@ -48,6 +49,7 @@ export const projects = [
     category: 'Data & automation',
     year: '02',
     art: 'data',
+    accent: '#a2bba7',
     description:
       'Bringing asset records, documentation, and facility information into a more useful whole.',
     tags: ['SharePoint', 'Data analysis', 'Automation'],
@@ -75,6 +77,7 @@ export const projects = [
     category: 'Design & development',
     year: '03',
     art: 'web',
+    accent: '#c0b7d3',
     description:
       'An independent home for projects, ideas, and experiments. Built with Astro, made to keep evolving.',
     tags: ['Astro', 'TypeScript', 'Canvas'],
@@ -102,6 +105,7 @@ export const projects = [
     category: 'Tools & automation',
     year: '04',
     art: 'resume',
+    accent: 'var(--gold)',
     description:
       'A local workspace for editing résumés, managing versions, and turning job postings into reviewable application drafts.',
     tags: ['Python', 'JSON Resume', 'AI-assisted workflows'],
@@ -129,6 +133,7 @@ export const projects = [
     category: 'TV apps & platform integrations',
     year: '05',
     art: 'chromecast',
+    accent: '#a2bba7',
     description:
       'A Google TV launcher and a glanceable dashboard, backed by a shared data hub and a native macOS bridge.',
     tags: ['Kotlin', 'Compose for TV', 'FastAPI', 'Swift'],

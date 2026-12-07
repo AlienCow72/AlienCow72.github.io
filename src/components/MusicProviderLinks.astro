@@ -97,4 +97,12 @@ const providers = [
       width: 32px;
     }
   }
+  @media (max-width: 360px) {
+    :global(.playlist-grid) .track-links {
+      grid-template-columns: repeat(2, 44px);
+    }
+    :global(.playlist-grid) .track-links a {
+      width: 44px;
+    }
+  }
 </style>

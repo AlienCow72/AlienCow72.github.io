@@ -6,6 +6,7 @@ import {
   type PlaylistLayout,
 } from '../lib/music-playlist';
 import MusicProviderLinks from './MusicProviderLinks.astro';
+import LiquidGlass from './LiquidGlass.astro';
 interface Props {
   url: string;
   order: PlaylistOrder;
@@ -13,6 +14,9 @@ interface Props {
   limit?: number;
 }
 const { url, order, layout = 'list', limit = 10 } = Astro.props;
+const TrackItem = layout === 'grid' ? LiquidGlass : 'li';
+const trackCard =
+  layout === 'grid' ? ({ as: 'li', accent: '#b6b0d0' } as const) : {};
 let playlist: MusicPlaylist | undefined;
 try {
   playlist = await loadMusicPlaylist(url, order, limit);
@@ -45,7 +49,7 @@ try {
       <ol class="playlist-tracks">
         {playlist.tracks.map((track, index) => {
           return (
-            <li>
+            <TrackItem {...trackCard}>
               <span class="track-number" aria-hidden="true">
                 {String(index + 1).padStart(2, '0')}
               </span>
@@ -76,7 +80,7 @@ try {
                 </p>
               </div>
               <MusicProviderLinks track={track} />
-            </li>
+            </TrackItem>
           );
         })}
       </ol>
@@ -186,9 +190,9 @@ try {
   }
   .playlist-grid .playlist-tracks > li {
     display: grid;
-    grid-template-rows: auto auto 44px;
     align-content: start;
     min-width: 0;
+    padding: 10px;
   }
   .playlist-grid .track-number {
     display: none;
@@ -198,6 +202,8 @@ try {
     width: 100%;
     height: auto;
     aspect-ratio: 1;
+    border-radius: calc(var(--glass-radius) - 10px);
+    corner-shape: var(--glass-corner-shape);
   }
   .playlist-grid .track-details {
     margin-top: 12px;

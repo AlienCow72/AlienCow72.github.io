@@ -1,0 +1,242 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects } from '../../data/site';
+
+const examples = projects.filter(({ slug }) =>
+  ['dstax-connect', 'connected-asset-data'].includes(slug),
+);
+const treatments = [
+  {
+    id: 'current',
+    title: 'Current',
+    description:
+      'Each illustration has its own opaque backdrop inside the card.',
+  },
+  {
+    id: 'fade',
+    title: 'Soft artwork fade',
+    description:
+      'Color stays behind the illustration and fades into the glass on every side.',
+  },
+  {
+    id: 'bloom',
+    title: 'Extended bloom',
+    description:
+      'Color builds slowly from clear edges to a broad glow behind the illustration.',
+  },
+  {
+    id: 'tinted-rim',
+    title: 'Tint through the rim',
+    description:
+      'A faint base tint runs all the way to the rim, with a stronger glow behind the artwork.',
+  },
+  {
+    id: 'directional-rim',
+    title: 'Directional rim',
+    description:
+      'The bloom stays centered while the rim catches light at the upper left and fades toward the lower right.',
+  },
+  {
+    id: 'off-center',
+    title: 'Off-center bloom',
+    description:
+      'The glow reaches the left edge beside the artwork and fades across the card.',
+  },
+  {
+    id: 'veil',
+    title: 'Glow with a light tint',
+    description:
+      'The same clear edges frame a soft glow that carries a little color behind the text.',
+  },
+  {
+    id: 'top-fade',
+    title: 'Top wash',
+    description:
+      'Color fills the width of the artwork area and fades straight down through the description.',
+  },
+  {
+    id: 'wash',
+    title: 'Continuous tint',
+    description:
+      'One low-opacity gold or sage gradient runs across the whole card.',
+  },
+  {
+    id: 'clear',
+    title: 'Clear glass',
+    description: 'The glass is neutral. Gold and sage stay in the artwork.',
+  },
+];
+---
+
+<Layout title="Project card colors">
+  <div class="wrap page-content color-demo">
+    <header class="page-header">
+      <h1>Project card colors</h1>
+      <p>
+        Compare the same two projects with different transitions between the
+        artwork and the glass.
+      </p>
+    </header>
+    {treatments.map(({ id, title, description }) => (
+      <section class="treatment" id={id} aria-labelledby={`${id}-title`}>
+        <h2 id={`${id}-title`}>{title}</h2>
+        <p>{description}</p>
+        <div class="project-grid">
+          {examples.map((project) => (
+            <ProjectCard
+              project={project}
+              gradient={id === 'off-center' ? 'bloom' : 'vertical'}
+            />
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<style>
+  .color-demo {
+    max-width: 960px;
+  }
+
+  .treatment {
+    margin-bottom: 3.25rem;
+  }
+
+  .treatment h2 {
+    font-size: clamp(1.875rem, 4vw, 2.75rem);
+  }
+
+  .treatment > p {
+    color: var(--muted);
+    margin: 0.25rem 0 1.25rem;
+  }
+
+  .treatment .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .treatment :global(.project-art) {
+    min-height: 270px;
+  }
+
+  .treatment :global(.project-card) {
+    --project-tone: var(--glass-accent);
+  }
+
+  #fade :global(.project-card) {
+    --glass-fill: none;
+  }
+
+  #fade :global(.project-art) {
+    background: radial-gradient(
+      ellipse closest-side at 50% 50%,
+      color-mix(in srgb, var(--project-tone) 23%, transparent),
+      color-mix(in srgb, var(--project-tone) 8%, transparent) 65%,
+      transparent
+    );
+  }
+
+  #wash :global(.project-card) {
+    --glass-fill: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--project-tone) 17%, transparent),
+      color-mix(in srgb, var(--project-tone) 9%, transparent) 46%,
+      transparent 94%
+    );
+  }
+
+  :is(#bloom, #tinted-rim, #directional-rim) :global(.project-card) {
+    --bloom: radial-gradient(
+      ellipse 49% 37% at 50% 37%,
+      color-mix(in srgb, var(--project-tone) 17%, transparent),
+      color-mix(in srgb, var(--project-tone) 13%, transparent) 32%,
+      color-mix(in srgb, var(--project-tone) 6%, transparent) 58%,
+      color-mix(in srgb, var(--project-tone) 2%, transparent) 80%,
+      transparent
+    );
+    --glass-fill: var(--bloom);
+  }
+
+  #tinted-rim :global(.project-card) {
+    --edge-tint: color-mix(in srgb, var(--project-tone) 7%, transparent);
+    --glass-fill:
+      var(--bloom), linear-gradient(var(--edge-tint), var(--edge-tint));
+  }
+
+  #tinted-rim :global(.project-card)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: inset 0 0 10px
+      color-mix(in srgb, var(--project-tone) 24%, transparent);
+    pointer-events: none;
+  }
+
+  #directional-rim :global(.project-card) {
+    box-shadow: 0 12px 32px #12111438;
+  }
+
+  #directional-rim :global(.glass-rim) {
+    mask-image: linear-gradient(
+      146deg,
+      #000 3%,
+      #000d 23%,
+      #0005 58%,
+      transparent 86%
+    );
+  }
+
+  #veil :global(.project-card) {
+    --glass-fill:
+      radial-gradient(
+        ellipse 48% 36% at 50% 37%,
+        color-mix(in srgb, var(--project-tone) 13%, transparent),
+        color-mix(in srgb, var(--project-tone) 9%, transparent) 36%,
+        color-mix(in srgb, var(--project-tone) 4%, transparent) 62%,
+        color-mix(in srgb, var(--project-tone) 1%, transparent) 83%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse closest-side at 50% 50%,
+        color-mix(in srgb, var(--project-tone) 5%, transparent),
+        color-mix(in srgb, var(--project-tone) 3%, transparent) 56%,
+        color-mix(in srgb, var(--project-tone) 1%, transparent) 82%,
+        transparent
+      );
+  }
+
+  #top-fade :global(.project-card) {
+    --glass-fill: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--project-tone) 15%, transparent),
+      color-mix(in srgb, var(--project-tone) 12%, transparent) 30%,
+      color-mix(in srgb, var(--project-tone) 5%, transparent) 60%,
+      transparent 88%
+    );
+  }
+
+  #bloom :global(.project-art),
+  #tinted-rim :global(.project-art),
+  #directional-rim :global(.project-art),
+  #off-center :global(.project-art),
+  #veil :global(.project-art),
+  #top-fade :global(.project-art),
+  #wash :global(.project-art),
+  #clear :global(.project-art) {
+    background: transparent;
+  }
+
+  #clear :global(.project-card) {
+    --glass-fill: none;
+  }
+
+  @media (max-width: 640px) {
+    .treatment .project-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
+import LiquidGlass from '../../components/LiquidGlass.astro';
 import Icon from '../../components/Icon.astro';
 import { projects } from '../../data/site';
 import { Image } from 'astro:assets';
@@ -40,9 +41,9 @@ const { project } = Astro.props;
         ))}
       </div>
     </header>
-    <div class="project-detail-art">
+    <LiquidGlass class="project-detail-art" accent={project.accent}>
       <ProjectArt type={project.art} />
-    </div>
+    </LiquidGlass>
     <div class="prose">
       {project.sections.map((section: ProjectSection) => (
         <section>

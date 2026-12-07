@@ -1,14 +1,23 @@
 ---
 import ProjectArt from './ProjectArt.astro';
 import Icon from './Icon.astro';
+import LiquidGlass from './LiquidGlass.astro';
+import type { ComponentProps } from 'astro/types';
 import { projects } from '../data/site';
 interface Props {
   project: (typeof projects)[number];
+  gradient?: ComponentProps<typeof LiquidGlass>['gradient'];
 }
-const { project } = Astro.props;
+const { project, gradient } = Astro.props;
 ---
 
-<a class="project-card" href={`/projects/${project.slug}/`}>
+<LiquidGlass
+  as="a"
+  class="project-card"
+  href={`/projects/${project.slug}/`}
+  accent={project.accent}
+  gradient={gradient}
+>
   <ProjectArt type={project.art} />
   <div class="project-card-body">
     <p class="eyebrow">{project.category}</p>
@@ -23,4 +32,4 @@ const { project } = Astro.props;
       Read the project <Icon name="northeast" size={18} />
     </span>
   </div>
-</a>
+</LiquidGlass>

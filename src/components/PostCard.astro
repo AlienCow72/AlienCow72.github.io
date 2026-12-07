@@ -1,21 +1,25 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
+import LiquidGlass from './LiquidGlass.astro';
 interface Props {
   post: CollectionEntry<'blog'>;
 }
 const { post } = Astro.props;
 const icons = { Coding: 'code', Music: 'music', AI: 'spark' };
+const accents = { Coding: 'var(--gold)', Music: '#b6b0d0', AI: '#a7bfac' };
 ---
 
-<a
+<LiquidGlass
+  as="a"
   class="post-card"
   href={`/blog/${post.id}/`}
+  accent={accents[post.data.category]}
   data-category={post.data.category}
   data-search={`${post.data.title} ${post.data.description} ${post.data.category}`.toLowerCase()}
 >
   <div class="post-top">
-    <span class:list={['post-category', post.data.category.toLowerCase()]}>
+    <span class="post-category">
       <Icon name={icons[post.data.category]} size={15} />
       {post.data.category}
     </span>
@@ -36,4 +40,4 @@ const icons = { Coding: 'code', Music: 'music', AI: 'spark' };
     </span>
     <Icon name="arrow" size={19} />
   </div>
-</a>
+</LiquidGlass>
