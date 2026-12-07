@@ -16,6 +16,7 @@ interface GlassSurface {
   radius: number;
   squircle: boolean;
   strips: RimStrip[];
+  lastRect?: DOMRect;
 }
 
 const surfaces = Array.from(
@@ -144,6 +145,7 @@ dotPaper.addEventListener(
     const paper = context.getImageData(0, 0, tileSize, tileSize).data;
 
     let frame = 0;
+    const moving = new Set<HTMLElement>();
     const scheduleDraw = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -160,6 +162,14 @@ dotPaper.addEventListener(
             rect.top > innerHeight
           )
             return;
+          const last = surface.lastRect;
+          if (
+            last?.x === rect.x &&
+            last.y === rect.y &&
+            last.width === rect.width &&
+            last.height === rect.height
+          )
+            return;
           const width = Math.ceil(rect.width);
           const height = Math.ceil(rect.height);
           if (
@@ -170,10 +180,28 @@ dotPaper.addEventListener(
             prepareRim(surface, width, height);
           }
           paintRim(surface, rect, paper);
+          surface.lastRect = rect;
         });
+        if (moving.size) scheduleDraw();
       });
     };
 
+    function trackMovement(event: TransitionEvent) {
+      const panel = event.target;
+      if (
+        event.propertyName !== 'transform' ||
+        !(panel instanceof HTMLElement) ||
+        !panel.classList.contains('liquid-glass')
+      )
+        return;
+      if (event.type === 'transitionrun') moving.add(panel);
+      else moving.delete(panel);
+      scheduleDraw();
+    }
+
+    document.addEventListener('transitionrun', trackMovement);
+    document.addEventListener('transitionend', trackMovement);
+    document.addEventListener('transitioncancel', trackMovement);
     const observer = new ResizeObserver(scheduleDraw);
     surfaces.forEach(({ canvas }) => observer.observe(canvas));
     window.addEventListener('resize', scheduleDraw);
