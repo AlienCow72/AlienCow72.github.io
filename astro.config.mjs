@@ -6,7 +6,11 @@ export default defineConfig({
   base: '/',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !new URL(page).pathname.startsWith('/prototype/'),
+    }),
+  ],
   server: {
     allowedHosts: ['kys-m2-macbook-pro.tail5e62a5.ts.net'],
   },

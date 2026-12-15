@@ -69,3 +69,227 @@ import Icon from './Icon.astro';
 <script>
   import '../scripts/signal';
 </script>
+
+<style is:global>
+  .signal {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 48px;
+  }
+  .signal-top {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .signal-top > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+  }
+  .status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+  .signal-stage {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    height: 250px;
+    position: relative;
+  }
+  .signal-stage canvas,
+  .signal-fallback {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .signal-stage canvas {
+    opacity: 0.85;
+  }
+  .signal-figure {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .signal-fallback {
+    position: absolute;
+    inset: 0;
+    color: var(--gold);
+  }
+  .signal[data-ready] .signal-fallback {
+    display: none;
+  }
+  .signal:not([data-ready]) .signal-bottom,
+  .signal:not([data-ready]) .signal-hint {
+    display: none;
+  }
+  .signal-bottom {
+    grid-column: 1;
+    grid-row: 3;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .signal-modes {
+    display: flex;
+    padding: 4px;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .signal-modes button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 12px;
+    min-width: 44px;
+    min-height: 44px;
+    background: none;
+    border: 0;
+    border-radius: 2px;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .signal-modes button[aria-pressed='true'] {
+    background: var(--raised);
+    color: var(--gold);
+  }
+  .signal-modes button:hover {
+    color: var(--gold);
+  }
+  .motion-toggle {
+    background: var(--surface);
+    border: 0;
+    color: var(--text);
+    border-radius: 4px;
+    min-width: 48px;
+    min-height: 48px;
+    font-size: 1.25rem;
+  }
+  .motion-toggle:hover {
+    color: var(--gold);
+  }
+  .signal-tilt {
+    grid-column: 1;
+    grid-row: 5;
+    margin-top: 14px;
+  }
+  .signal-tilt[hidden] {
+    display: none;
+  }
+  .tilt-toggle {
+    min-height: 48px;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+  }
+  .tilt-toggle:hover,
+  .tilt-toggle[aria-pressed='true'] {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .tilt-toggle:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .tilt-status {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .signal-hint {
+    grid-column: 1;
+    grid-row: 4;
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 1100px) {
+    .signal {
+      column-gap: 24px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    }
+  }
+  @media (max-width: 900px) {
+    .signal {
+      column-gap: 20px;
+    }
+
+    .signal-modes button {
+      padding-inline: 10px;
+    }
+
+    .signal-modes button svg {
+      display: none;
+    }
+
+    .signal-stage {
+      height: 240px;
+    }
+  }
+  @media (max-width: 600px) {
+    .signal {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .signal-top {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+    }
+
+    .signal-top > span:first-child {
+      font-size: 1rem;
+    }
+
+    .signal-stage {
+      width: 100%;
+      height: 220px;
+    }
+
+    .signal-bottom {
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .signal-modes button {
+      padding: 10px 12px;
+    }
+
+    .signal-modes button svg {
+      display: block;
+    }
+
+    .signal-hint,
+    .signal-tilt {
+      text-align: center;
+    }
+  }
+</style>

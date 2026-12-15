@@ -1,0 +1,78 @@
+---
+interface Props {
+  shape: 'terrain' | 'code' | 'mark' | 'vinyl';
+}
+---
+
+<span data-background data-field={Astro.props.shape}>
+  <canvas aria-hidden="true"></canvas>
+  <button type="button" data-pause aria-label="Pause animation">
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path class="pause" d="M4 2h3v12H4zm5 0h3v12H9z" />
+      <path class="play" d="M4 2l10 6-10 6z" />
+    </svg>
+  </button>
+</span>
+<script>
+  import '../scripts/background-field';
+</script>
+<style>
+  /* Like the engineering paper, stay behind the glass as the page scrolls. */
+  canvas {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    right: 2vw;
+    top: 10svh;
+    width: min(50vw, 700px);
+    height: min(50vw, 64svh);
+    opacity: 0.24;
+  }
+  [data-field='code'] canvas {
+    inset: auto auto 0 0;
+  }
+  [data-field='terrain'] canvas {
+    inset: auto 0 0;
+    width: 100%;
+    height: min(50svh, 38vw);
+    opacity: 0.42;
+  }
+  @media (max-width: 780px) {
+    canvas {
+      width: 100%;
+      height: min(85vw, 50svh);
+      inset: auto 0 4svh;
+      opacity: 0.17;
+    }
+    [data-field='terrain'] canvas {
+      height: min(62vw, 38svh);
+      opacity: 0.32;
+    }
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  button::after {
+    content: attr(aria-label);
+  }
+  button:hover {
+    color: var(--gold);
+  }
+  svg {
+    fill: currentColor;
+  }
+  .play,
+  [data-paused] .pause {
+    display: none;
+  }
+  [data-paused] .play {
+    display: block;
+  }
+</style>

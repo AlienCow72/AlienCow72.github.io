@@ -1,0 +1,227 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  shape: 'wave' | 'terrain' | 'vinyl';
+}
+const { shape } = Astro.props;
+const modes = [
+  [
+    shape === 'wave' ? 'wave' : 'terrain',
+    shape === 'wave' ? 'Wave' : 'Terrain',
+  ],
+  ['code', 'Code'],
+  ['vinyl', 'Music'],
+  ['mark', 'Mark'],
+];
+---
+
+<div
+  class:list={['instrument', shape]}
+  data-field={shape}
+  role="group"
+  aria-label="Interactive signal field"
+>
+  <div class="plane">
+    <canvas aria-hidden="true"></canvas>
+    {shape === 'terrain' && (
+      <div class="axes" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+    )}
+  </div>
+  <div class="controls">
+    {modes.map(([mode, label]) => (
+      <button
+        data-shape={mode}
+        aria-label={label}
+        title={label}
+        aria-pressed={mode === shape}
+      >
+        {mode === 'code' || mode === 'vinyl' ? (
+          <Icon name={mode === 'code' ? 'code' : 'music'} size={18} />
+        ) : (
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d={
+                mode === 'mark'
+                  ? 'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0ZM5 17l5-10 4 8m-4 2 5-9 5 9z'
+                  : mode === 'wave'
+                    ? 'M2 12h3l2-6 4 13 3-16 3 13 2-4h3'
+                    : 'm2 18 7-13 5 9 3-5 5 9zM6 11l3 2 3-2'
+              }
+            />
+          </svg>
+        )}
+        <span>{label}</span>
+      </button>
+    ))}
+    <button data-pause aria-label="Pause animation">
+      <svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true">
+        <path class="pause" d="M6 3v12m6-12v12" stroke-width="2.4" />
+        <path class="play" d="M5 3l9 6-9 6z" />
+      </svg>
+    </button>
+  </div>
+</div>
+<script>
+  import '../scripts/background-field';
+</script>
+<style>
+  .instrument {
+    position: relative;
+    min-width: 0;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    color: var(--gold);
+  }
+  .plane {
+    width: 100%;
+    position: relative;
+  }
+  .terrain .plane {
+    height: clamp(260px, 25vw, 347px);
+    width: 112%;
+    margin-inline: -6%;
+  }
+  .wave .plane {
+    height: clamp(100px, 16vh, 156px);
+  }
+  .vinyl .plane {
+    height: 255px;
+  }
+  canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .axes {
+    position: absolute;
+    inset: 6% 8% 8%;
+    pointer-events: none;
+  }
+  i {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    background:
+      linear-gradient(#d5c4a1 0 0) center/100% 1px no-repeat,
+      linear-gradient(#d5c4a1 0 0) center/1px 100% no-repeat;
+    opacity: 0.48;
+  }
+  i:nth-child(even) {
+    right: 0;
+  }
+  i:nth-child(n + 3) {
+    bottom: 0;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ebdbb225;
+    border-radius: 40px;
+    background: #2d2c28d9;
+    box-shadow:
+      inset 0 1px 1px #ffffff15,
+      0 4px 16px #0002;
+    padding: 4px;
+    gap: 2px;
+    position: relative;
+    max-width: 100%;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .terrain .controls {
+    margin-top: -10px;
+  }
+  button {
+    display: flex;
+    min-width: 39px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    font-weight: 540;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 0;
+  }
+  button:hover {
+    color: var(--text);
+    background: #fff1;
+  }
+  button:focus-visible {
+    outline-offset: 1px;
+  }
+  svg {
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  button span,
+  .play,
+  [data-paused] .pause {
+    display: none;
+  }
+  [data-paused] .play {
+    display: block;
+  }
+  button[aria-pressed='true'] {
+    color: var(--gold);
+    background: color-mix(in srgb, currentColor 13%, transparent);
+    padding-inline: 13px;
+  }
+  button[aria-pressed='true'] span {
+    display: inline;
+  }
+  [data-pause] {
+    margin-left: 6px;
+    position: relative;
+  }
+  [data-pause]::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+  }
+  .wave button {
+    min-width: 34px;
+  }
+  .wave button[aria-pressed='true'] {
+    padding-inline: 8px;
+  }
+  @media (max-width: 1150px) and (min-width: 901px) {
+    .wave button[aria-pressed='true'] span {
+      display: none;
+    }
+  }
+  @media (max-width: 780px) {
+    .terrain .plane {
+      height: 140px;
+      width: 100%;
+      margin: 0;
+    }
+    .terrain .controls {
+      margin-top: -10px;
+    }
+    .wave .plane {
+      height: 114px;
+    }
+    .vinyl .plane {
+      height: 200px;
+    }
+  }
+</style>
