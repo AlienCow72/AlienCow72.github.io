@@ -885,6 +885,17 @@ h1 {
 .site .article-shell {
   max-width: 760px;
 }
+.portrait {
+  height: auto;
+  /* Feather the brush tips where they meet the edges of the photo. */
+  mask-image:
+    url('../assets/portrait-brush.svg'),
+    linear-gradient(transparent, #000 6% 87%, transparent),
+    linear-gradient(to right, transparent, #000 9% 91%, transparent);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
 .site .mast {
   position: sticky;
   top: 0;
@@ -1122,6 +1133,11 @@ h1 {
     display: none;
   }
 }
+@media (max-width: 1000px) {
+  .site-links a {
+    padding-inline: 12px;
+  }
+}
 @media (max-width: 900px) {
   .site {
     --gutter: clamp(18px, 4vw, 36px);
@@ -1134,7 +1150,7 @@ h1 {
     padding-inline: 14px;
   }
   .site-links a {
-    padding-inline: 12px;
+    padding-inline: 9px;
   }
 }
 @media (max-width: 780px) {
@@ -1152,7 +1168,7 @@ h1 {
   .site-links {
     grid-area: 2 / 1 / auto / -1;
     justify-self: center;
-    width: min(100%, 440px);
+    width: min(100%, 480px);
     padding: 3px;
   }
   .site-links a {
@@ -1212,7 +1228,7 @@ h1 {
     --gutter: 14px;
   }
   .site-links a {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
   .identity {
     font-size: 1rem;

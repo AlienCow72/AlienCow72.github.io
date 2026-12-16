@@ -1,23 +1,36 @@
 ---
 import Icon from './Icon.astro';
 import ChromecastArt from './ChromecastArt.astro';
-import { projects } from '../data/site';
+import { chromecastScreens, projects } from '../data/site';
 const project = projects.find(({ art }) => art === 'chromecast')!;
-const captures = project.sections.flatMap((section) =>
-  'image' in section && section.image ? [section.image] : [],
-);
-const labels = ['Launcher', 'Dashboard', 'Data Hub', 'Apple Bridge'];
+const captures = [
+  { label: 'Dashboard', image: chromecastScreens.dashboard },
+  { label: 'Launcher', image: chromecastScreens.launcher },
+  { label: 'Data Hub', image: chromecastScreens.dataHub },
+];
 ---
 
 <div class="screens" data-screens>
-  <button class="zoom" aria-label="Enlarge screenshot" aria-haspopup="dialog">
-    {captures.map(({ src, alt }, i) => (
+  <a
+    class="project-card flow-preview"
+    href={`/projects/${project.slug}/`}
+    aria-label="How the Mac, data hub, and TV connect"
+  >
+    <ChromecastArt />
+  </a>
+  <button
+    class="zoom"
+    aria-label="Enlarge screenshot"
+    aria-haspopup="dialog"
+    hidden
+  >
+    {captures.map(({ image: { src, alt } }) => (
       <img
         src={src.src}
         alt={alt}
         width={src.width}
         height={src.height}
-        hidden={i !== 1}
+        hidden
       />
     ))}
     <span>
@@ -34,23 +47,15 @@ const labels = ['Launcher', 'Dashboard', 'Data Hub', 'Apple Bridge'];
       </svg>
     </span>
   </button>
-  <a
-    class="project-card flow-preview"
-    href={`/projects/${project.slug}/`}
-    hidden
-    aria-label="How the Mac, data hub, and TV connect"
-  >
-    <ChromecastArt />
-  </a>
   <div class="capture-nav">
     <button aria-label="Previous screenshot" data-step="-1">
       <Icon size={16} />
     </button>
     <span class="capture-title" aria-live="polite">
-      {labels.map((label, i) => (
-        <span hidden={i !== 1}>{label}</span>
+      <span>Mac to TV</span>
+      {captures.map(({ label }) => (
+        <span hidden>{label}</span>
       ))}
-      <span hidden>Mac to TV</span>
     </span>
     <button aria-label="Next screenshot" data-step="1">
       <Icon size={16} />
@@ -79,14 +84,17 @@ const labels = ['Launcher', 'Dashboard', 'Data Hub', 'Apple Bridge'];
     const images = view.querySelectorAll<HTMLImageElement>('.zoom img');
     const labels = view.querySelectorAll<HTMLElement>('.capture-title span');
     const modal = view.querySelector('dialog')!;
-    let index = 1;
+    let index = 0;
     function show(offset: number) {
-      const count = modal.open ? images.length : labels.length;
-      index = (index + offset + count) % count;
-      zoom.hidden = index === images.length;
+      // The first slide links to the project. Only screenshots can be enlarged.
+      const first = modal.open ? 1 : 0;
+      index += offset;
+      if (index < first) index = labels.length - 1;
+      if (index >= labels.length) index = first;
+      zoom.hidden = index === 0;
       flow.hidden = !zoom.hidden;
       images.forEach((image, i) => {
-        image.hidden = i !== index;
+        image.hidden = i + 1 !== index;
       });
       labels.forEach((label, i) => {
         label.hidden = i !== index;
@@ -94,7 +102,7 @@ const labels = ['Launcher', 'Dashboard', 'Data Hub', 'Apple Bridge'];
       if (modal.open) {
         modal
           .querySelector('.large-screen')!
-          .replaceChildren(images[index].cloneNode());
+          .replaceChildren(images[index - 1].cloneNode());
         modal.querySelector('.expanded-title')!.textContent =
           labels[index].textContent;
       }

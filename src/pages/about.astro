@@ -1,0 +1,227 @@
+---
+import { Image } from 'astro:assets';
+import headshot from '../assets/kyle-anderson.jpg';
+import Icon from '../components/Icon.astro';
+import LiquidGlass from '../components/LiquidGlass.astro';
+import { site } from '../data/site';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="About me & contact"
+  description="Meet Kyle Anderson, a backend developer and consultant in Menomonee Falls, Wisconsin. Read about his background, download his résumé, or get in touch."
+>
+  <div class="about measure">
+    <header class="bio">
+      <div class="profile">
+        <Image
+          class="portrait"
+          src={headshot}
+          alt=""
+          widths={[160, 280, 400]}
+          sizes="(max-width: 780px) min(24vw, 120px), 130px"
+          loading="eager"
+          format="webp"
+        />
+        <div>
+          <h1>
+            Kyle <em>Anderson</em>
+          </h1>
+          <p class="location">
+            <Icon name="pin" size={17} /> Menomonee Falls, Wisconsin
+          </p>
+        </div>
+      </div>
+      <p>
+        I’m a backend developer and consultant. I spent six years at DSTax
+        Technologies connecting online stores and accounting software to tax
+        providers. As development manager, I split my time between writing code
+        and helping clients get those integrations up and running.
+      </p>
+      <a class="action" href="/KyleAnderson-Resume.pdf" download>
+        <Icon name="download" size={19} /> Download résumé (PDF)
+      </a>
+    </header>
+
+    <LiquidGlass
+      as="section"
+      class="contact"
+      id="contact"
+      tabindex="-1"
+      aria-labelledby="contact-title"
+      gradient="halo"
+    >
+      <h2 id="contact-title">Get in touch</h2>
+      <p>
+        Have a project in mind or a song you think I’d like? I’d love to hear
+        from you.
+      </p>
+      <a class="email" href={`mailto:${site.email}`}>
+        <Icon name="mail" /> {site.email}
+      </a>
+      <div class="profiles">
+        <a class="jump" href={site.linkedin}>
+          LinkedIn <Icon name="northeast" size={17} />
+        </a>
+        <a class="jump" href={site.github}>
+          GitHub <Icon name="northeast" size={17} />
+        </a>
+      </div>
+    </LiquidGlass>
+
+    <section class="education">
+      <h2>Education</h2>
+      <div class="school">
+        <p class="kicker">2017–2020</p>
+        <h3>University of Wisconsin–Milwaukee</h3>
+        <p>BBA in Information Technology Management</p>
+      </div>
+      <div class="school">
+        <p class="kicker">2014–2016</p>
+        <h3>Milwaukee School of Engineering</h3>
+        <p>
+          Studied industrial engineering, supply chain management, and
+          operations management
+        </p>
+      </div>
+    </section>
+
+    <section class="interests">
+      <h2>Outside of work</h2>
+      <p>
+        I like tinkering with the tech I use every day. I wanted to see my week
+        from the couch, so I{' '}
+        <a href="/blog/from-my-mac-to-my-tv/">built a dashboard for my TV</a>
+        that gets my calendar and reminders from my Mac.
+      </p>
+      <p>
+        I’ve been getting into{' '}
+        <a href="/blog/listening-a-little-closer/">house music</a>. My favorite
+        find so far is “Truth” by Friend Within.
+      </p>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  :global(.site:has(.about) [data-field='terrain'] canvas) {
+    opacity: 0.2;
+  }
+  .about {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(42px, 5vw, 72px) clamp(36px, 6vw, 96px);
+    padding-block: clamp(42px, 5vw, 72px) 12px;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.25vw, 1.125rem);
+  }
+  .about :is(h1, h2, h3) {
+    color: var(--text);
+  }
+  .profile,
+  .location,
+  .email,
+  .profiles {
+    display: flex;
+    align-items: center;
+  }
+  .profile {
+    gap: clamp(14px, 1.8vw, 26px);
+  }
+  .portrait {
+    width: clamp(90px, 10vw, 130px);
+  }
+  h1 {
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+    letter-spacing: -0.045em;
+  }
+  .location {
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+  .location :global(svg),
+  .email,
+  .interests a {
+    color: var(--gold);
+  }
+  .bio > p {
+    margin-block: 26px;
+    max-width: 60ch;
+  }
+  .about :global(.contact) {
+    align-self: center;
+    padding: clamp(24px, 3.2vw, 48px);
+  }
+  h2 {
+    margin-bottom: 20px;
+  }
+  .email {
+    width: fit-content;
+    min-height: 44px;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: clamp(0.9375rem, 1.25vw, 1.125rem);
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+  .profiles {
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+    padding-top: 12px;
+    gap: 28px;
+  }
+  .education,
+  .interests {
+    border-top: 1px solid var(--line);
+    padding-top: 32px;
+  }
+  .school + .school,
+  .interests p + p {
+    margin-top: 20px;
+  }
+  h3 {
+    margin: 5px 0 2px;
+    font-size: 1.1em;
+    font-weight: 550;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+  }
+  .school p:not(.kicker) {
+    font-size: 0.94em;
+    line-height: 1.55;
+  }
+  .interests a,
+  .email:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .interests a:hover {
+    color: var(--text);
+  }
+  @media (max-width: 780px) {
+    .about {
+      grid-template-columns: 1fr;
+      max-width: 580px;
+      padding-block: 32px 0;
+      gap: 32px;
+    }
+    .portrait {
+      width: min(24vw, 120px);
+    }
+    h1 {
+      font-size: clamp(1.9rem, 9vw, 3.2rem);
+    }
+    .location {
+      font-size: clamp(0.75rem, 3.4vw, 0.9rem);
+      gap: 4px;
+    }
+    .bio > p {
+      margin-block: 20px;
+    }
+    .education,
+    .interests {
+      padding-top: 24px;
+    }
+  }
+</style>

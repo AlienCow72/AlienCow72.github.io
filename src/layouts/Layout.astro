@@ -21,6 +21,7 @@ const links = [
   ['/projects/', 'Projects', 'code'],
   ['/blog/', 'Writing', 'vinyl'],
   ['/consulting/', 'Consulting', 'mark'],
+  ['/about/', 'About', 'terrain'],
 ] as const;
 const [activeHref, , background] =
   links.find(([href]) => href !== '/' && path.startsWith(href)) ?? links[0];
@@ -103,8 +104,8 @@ const [activeHref, , background] =
             </a>
           ))}
         </nav>
-        <a class="contact-link" href={`mailto:${site.email}`}>
-          Get in touch <Icon name="northeast" size={17} />
+        <a class="contact-link" href="/about/#contact">
+          Get in touch <Icon size={17} />
         </a>
       </div>
     </header>
