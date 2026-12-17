@@ -9,6 +9,8 @@
   --line: #ebdbb22b;
   --pill-fill: #fbf1c717;
   --pill-rim: inset 0 1px #ffffff25;
+  --pill-duration: 320ms;
+  --pill-easing: cubic-bezier(0.22, 1, 0.36, 1);
   --serif: 'Newsreader Variable', Georgia, serif;
   --sans: 'DM Sans Variable', sans-serif;
   color-scheme: dark;
@@ -900,10 +902,40 @@ h1 {
   position: sticky;
   top: 0;
   z-index: 6;
-  background: #20201fde;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
+/* One continuous backdrop behind the title, navigation and sticky selector. */
+.header-fade {
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(var(--header-height) + 28px + 92px * var(--reach, 0));
+  z-index: 4;
+  pointer-events: none;
+}
+
+.header-fade span,
+.header-fade::after {
+  position: absolute;
+  inset: 0;
+}
+
+.header-fade span {
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+  mask-image: linear-gradient(black var(--start), transparent var(--end));
+}
+
+.header-fade::after {
+  content: '';
+  background: linear-gradient(
+    #20201ff2,
+    #20201fdc 20%,
+    #20201fa3 46%,
+    #20201f61 66%,
+    #20201f1a 86%,
+    transparent
+  );
+}
+
 .identity,
 .site-links,
 .contact-link,
@@ -1126,8 +1158,8 @@ h1 {
     background: var(--pill-fill);
     border-radius: 26px;
     box-shadow: var(--pill-rim);
-    animation-duration: 320ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-duration: var(--pill-duration);
+    animation-timing-function: var(--pill-easing);
   }
   ::view-transition-image-pair(nav-pill) {
     display: none;
