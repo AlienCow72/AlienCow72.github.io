@@ -1,0 +1,255 @@
+---
+import Icon from './Icon.astro';
+import LiquidGlass from './LiquidGlass.astro';
+import ProjectArt from './ProjectArt.astro';
+import { projects } from '../data/site';
+import Screens from './Screens.astro';
+interface Props {
+  archive?: boolean;
+}
+const { archive = false } = Astro.props;
+const Heading = archive ? 'h1' : 'h2';
+const Title = archive ? 'h2' : 'h3';
+const featured = projects.find((p) => p.art === 'chromecast')!;
+const order = ['resume', 'integration', 'data', 'web'];
+const remaining = order.flatMap((type) =>
+  projects.filter((p) => p.art === type),
+);
+const visible = archive ? remaining : remaining.slice(0, 2);
+const accents: Record<string, string> = {
+  resume: '#d3869b',
+  integration: 'var(--gold)',
+  data: '#8ec07c',
+  web: '#83a598',
+};
+---
+
+<section
+  class:list={['works', { measure: archive, archive }]}
+  id="projects"
+  aria-label="Projects"
+>
+  <div class="heading-row">
+    <Heading>{archive ? 'Projects' : 'Selected projects'}</Heading>
+    {!archive && (
+      <a class="jump" href="/projects/">
+        All projects <Icon size={17} />
+      </a>
+    )}
+  </div>
+  <LiquidGlass as="article" class="showcase" gradient="halo">
+    <div class="feature-copy">
+      <p class="kicker">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="m10 1 2.6 5.9L19 8l-4.7 4.4 1.2 6.1-5.5-3-5.5 3 1.2-6.1L1 8l6.4-1.1Z" />
+        </svg>
+        Featured project
+      </p>
+      <Title class="project-title">
+        <a href={`/projects/${featured.slug}/`}>
+          {featured.name} <Icon name="northeast" size={23} />
+        </a>
+      </Title>
+      <p class="summary">
+        An ad-free Google TV launcher and a dashboard for my calendar,
+        reminders, and music.
+      </p>
+      <div class="technologies">
+        {featured.tags.map((tag) => (
+          <span>{tag}</span>
+        ))}
+      </div>
+      <a class="jump" href={`/projects/${featured.slug}/`}>
+        View project <Icon size={18} />
+      </a>
+    </div>
+    <Screens />
+  </LiquidGlass>
+  <div class="other-projects">
+    {visible.map((project) => (
+      <LiquidGlass
+        as="a"
+        class="project-card mini"
+        accent={accents[project.art]}
+        href={`/projects/${project.slug}/`}
+      >
+        <ProjectArt type={project.art} />
+        <div class="mini-copy">
+          <p class="kicker">{project.category}</p>
+          <Title class="project-title">
+            {project.name} <Icon name="northeast" size={20} />
+          </Title>
+          <p class="summary">{project.description}</p>
+        </div>
+      </LiquidGlass>
+    ))}
+  </div>
+</section>
+<style is:global>
+  .works {
+    min-width: 0;
+  }
+  .works.archive {
+    padding-top: 48px;
+  }
+  .works .heading-row h1 {
+    font-size: clamp(2.1rem, 4vw, 3.4rem);
+    letter-spacing: -0.05em;
+  }
+  .works .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(30px, 4vw, 70px);
+    align-items: center;
+    padding: clamp(24px, 3vw, 44px) clamp(26px, 3.5vw, 55px) 10px;
+  }
+  .works .showcase.liquid-glass {
+    --glass-fill:
+      radial-gradient(ellipse at 84% 18%, #fabd2f24, transparent 58%),
+      radial-gradient(ellipse at 65% 98%, #83a59818, transparent 56%),
+      linear-gradient(120deg, #fbf1c712, #fbf1c703);
+  }
+  .works .feature-copy {
+    padding-bottom: 32px;
+  }
+  .works .project-title {
+    letter-spacing: -0.045em;
+    font: 500 clamp(1.8rem, 2.4vw, 2.25rem)/1.15 var(--serif);
+    margin-block: 16px 10px;
+  }
+  .feature-copy .project-title {
+    font-size: clamp(2rem, 3.35vw, 3.375rem);
+    margin-block: 20px 12px;
+  }
+  .feature-copy .project-title a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+  }
+  .feature-copy .project-title a:hover,
+  .feature-copy .project-title svg,
+  .feature-copy .jump {
+    color: var(--gold);
+  }
+  .works .summary {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 53ch;
+  }
+  .feature-copy .jump {
+    margin-top: 17px;
+  }
+  .technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 20px;
+  }
+  .technologies span {
+    font: 0.78rem/1.5 var(--mono);
+    color: var(--muted);
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+  }
+  .other-projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .works .mini .project-art {
+    background: none;
+    aspect-ratio: auto;
+    min-height: 0;
+    height: 190px;
+    padding: 5px 20px;
+    gap: 0;
+    grid-template-rows: 1fr;
+    color: var(--glass-accent);
+  }
+  .mini .diagram-label,
+  .mini .diagram-foot {
+    display: none;
+  }
+  .mini .mini-copy {
+    padding: 20px 32px 32px;
+  }
+  .mini .kicker {
+    color: var(--glass-accent);
+  }
+  .mini .project-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mini .project-title svg {
+    color: var(--glass-accent);
+  }
+  @media (max-width: 1000px) {
+    .works .showcase {
+      gap: 20px;
+    }
+    .mini .mini-copy {
+      padding: 14px 24px 26px;
+    }
+  }
+  @media (max-width: 800px) {
+    .works .showcase {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .works .feature-copy .jump {
+      display: none;
+    }
+    .works .showcase .feature-copy {
+      display: contents;
+    }
+    .works .feature-copy .summary {
+      order: 2;
+      margin-bottom: 16px;
+    }
+    .works .feature-copy .technologies {
+      display: none;
+    }
+    .works .showcase .project-title {
+      margin-top: 8px;
+    }
+  }
+  @media (max-width: 650px) {
+    .works.archive {
+      padding-top: 22px;
+    }
+    .works .showcase {
+      padding: 21px 18px 3px;
+    }
+    .works .feature-copy .project-title {
+      margin: 12px 0 8px;
+      font-size: clamp(1.62rem, 7.6vw, 2.2rem);
+    }
+    .works .summary {
+      font-size: 0.95rem;
+      line-height: 1.52;
+    }
+    .works .kicker {
+      font-size: 0.68rem;
+    }
+    .other-projects {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+  }
+</style>

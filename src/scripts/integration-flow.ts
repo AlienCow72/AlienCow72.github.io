@@ -44,6 +44,8 @@ document.querySelectorAll<HTMLElement>('.art-integration').forEach((art) => {
   }
 
   function updatePath() {
+    // A hidden gallery slide has no measurable geometry yet.
+    if (!erp.offsetWidth || !tax.offsetWidth) return;
     const startX = erp.offsetLeft + erp.offsetWidth;
     const centerY = tax.offsetTop + tax.offsetHeight / 2;
     const left = tax.offsetLeft + 0.5;

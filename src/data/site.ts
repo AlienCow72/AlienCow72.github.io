@@ -13,6 +13,24 @@ export const site = {
     'The personal corner of Kyle Anderson. Software, systems, music, and a healthy dose of curiosity. Explore projects, writing, and KMA consultant.',
 };
 
+export const chromecastScreens = {
+  launcher: {
+    src: kmaHomeCapture,
+    alt: 'KMA Home showing the date, time, weather, and seven apps in the dock',
+    caption: 'KMA Home running on the living room Chromecast.',
+  },
+  dashboard: {
+    src: kmaDashboardCapture,
+    alt: 'Seven-day strip, agenda, reminders, and weather over the animated glass background',
+    caption: 'The Week Canvas design prototype for KMA Dashboard.',
+  },
+  dataHub: {
+    src: dataHubCapture,
+    alt: 'Hub overview showing source status, calendar events, and reminders',
+    caption: 'Dashboard Data Hub running with synthetic data.',
+  },
+};
+
 export const projects = [
   {
     slug: 'dstax-connect',
@@ -146,29 +164,17 @@ export const projects = [
       {
         title: 'KMA Home launcher',
         text: 'KMA Home is a Kotlin and Compose for TV app with an app dock, installed-app search, a clock, and weather. Dashboard is the first dock tile and the initial focus target. When I close Search, Weather, or All Apps, focus returns to the control I opened. The launcher has its own hub connection and shares its weather client code with KMA Dashboard.',
-        image: {
-          src: kmaHomeCapture,
-          alt: 'KMA Home showing the date, time, weather, and seven apps in the dock',
-          caption: 'KMA Home running on the living room Chromecast.',
-        },
+        image: chromecastScreens.launcher,
       },
       {
         title: 'KMA Dashboard',
         text: 'KMA Dashboard opens independently and lays out my week at TV scale. It highlights in-progress events and overdue reminders, wraps titles into whole rows, and shows how old the underlying observations are. The dashboard reads calendar, reminders, weather, and Codex subscription usage from the hub. Where source actions are enabled, I can request a new observation or ask the Mac to complete a specific reminder.',
-        image: {
-          src: kmaDashboardCapture,
-          alt: 'Seven-day strip, agenda, reminders, and weather over the animated glass background',
-          caption: 'The Week Canvas design prototype for KMA Dashboard.',
-        },
+        image: chromecastScreens.dashboard,
       },
       {
         title: 'Dashboard Data Hub',
         text: 'This private FastAPI service uses Pydantic to validate versioned snapshots and SQLite to commit each snapshot together with its revision. It serves cached views to the TV and its own web dashboard. A partial or failed observation leaves the last complete snapshot and its original age intact. The hub also collects forecasts and alerts by location and queues enabled reminder actions for Apple Bridge to pick up.',
-        image: {
-          src: dataHubCapture,
-          alt: 'Hub overview showing source status, calendar events, and reminders',
-          caption: 'Dashboard Data Hub running with synthetic data.',
-        },
+        image: chromecastScreens.dataHub,
       },
       {
         title: 'Apple Bridge',

@@ -5,8 +5,8 @@ import '@fontsource-variable/newsreader/wght-italic.css';
 import '../styles/global.css';
 import { site } from '../data/site';
 import Icon from '../components/Icon.astro';
-import HeaderParticleMark from '../components/HeaderParticleMark.astro';
-import footerMark from '../assets/brand/personal-mark-yellow.svg';
+import BrandMark from '../components/BrandMark.astro';
+import BackgroundField from '../components/BackgroundField.astro';
 interface Props {
   title?: string;
   description?: string;
@@ -15,13 +15,16 @@ const { title, description = site.description } = Astro.props;
 const pageTitle = title
   ? `${title} — ${site.name}`
   : `${site.name} — A curious mind. A builder at heart.`;
-const links = [
-  ['/', 'Home'],
-  ['/blog/', 'Writing'],
-  ['/projects/', 'Projects'],
-  ['/consulting/', 'Consulting'],
-];
 const path = Astro.url.pathname;
+const links = [
+  ['/', 'Home', 'terrain'],
+  ['/projects/', 'Projects', 'code'],
+  ['/blog/', 'Writing', 'vinyl'],
+  ['/consulting/', 'Consulting', 'mark'],
+  ['/about/', 'About', 'terrain'],
+] as const;
+const [activeHref, , background] =
+  links.find(([href]) => href !== '/' && path.startsWith(href)) ?? links[0];
 ---
 
 <!doctype html>
@@ -32,7 +35,8 @@ const path = Astro.url.pathname;
     <meta name="darkreader-lock" />
     <meta name="color-scheme" content="dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#242628" />
+    <meta name="theme-color" content="#20201f" />
+    {path.startsWith('/prototype/') && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <title>{pageTitle}</title>
     <link rel="canonical" href={new URL(path, Astro.site)} />
@@ -77,63 +81,60 @@ const path = Astro.url.pathname;
       content={new URL('/social-card.png', Astro.site)}
     />
   </head>
-  <body>
+  <body class="site">
     <a href="#main" class="skip-link">
       Skip to content
     </a>
-    <header class="site-header">
-      <div class="header-inner wrap">
-        <a class="brand" href="/" aria-label="Kyle Anderson home">
-          <HeaderParticleMark />
-          <span>
-            Kyle Anderson<span class="brand-period">.</span>
-          </span>
+    <div class="header-fade" aria-hidden="true">
+      <span style="--blur: 2px; --start: 69%; --end: 100%"></span>
+      <span style="--blur: 5px; --start: 51%; --end: 88%"></span>
+      <span style="--blur: 10px; --start: 32%; --end: 72%"></span>
+      <span style="--blur: 18px; --start: 15%; --end: 54%"></span>
+      <span style="--blur: 30px; --start: 0%; --end: 35%"></span>
+    </div>
+    <header class="mast">
+      <div class="mast-inner measure">
+        <a href="/" class="identity" aria-label="Kyle Anderson home">
+          <BrandMark size={36} />
+          <span>Kyle Anderson</span>
         </a>
-        <nav aria-label="Main navigation">
+        <nav class="site-links" aria-label="Main navigation">
           {links.map(([href, label]) => (
             <a
               href={href}
-              aria-current={
-                (href === '/' ? path === '/' : path.startsWith(href))
-                  ? 'page'
-                  : undefined
-              }
+              aria-current={href === activeHref ? 'page' : undefined}
             >
+              {href === activeHref && (
+                <span class="nav-pill" aria-hidden="true" />
+              )}
               {label}
             </a>
           ))}
         </nav>
-        <a class="header-contact" href={`mailto:${site.email}`}>
-          Let’s talk <Icon name="northeast" size={16} />
+        <a class="contact-link" href="/about/#contact">
+          Get in touch <Icon size={17} />
         </a>
       </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-footer wrap">
-      <a class="brand footer-brand" href="/" aria-label="Kyle Anderson home">
-        <img
-          class="footer-mark"
-          src={footerMark.src}
-          width="32"
-          height="32"
-          alt=""
-        />
-        <span>Always a work in progress.</span>
-      </a>
-      <div class="footer-links">
+    <footer class="measure colophon">
+      <span>
+        © {new Date().getFullYear()} {site.name}
+      </span>
+      <BackgroundField shape={background} />
+      <div>
         <a href={site.github}>
-          GitHub <Icon name="northeast" size={13} />
+          GitHub <Icon name="northeast" size={14} />
         </a>
         <a href={site.linkedin}>
-          LinkedIn <Icon name="northeast" size={13} />
+          LinkedIn <Icon name="northeast" size={14} />
         </a>
         <a href="/rss.xml">
-          RSS <Icon name="rss" size={13} />
+          RSS <Icon name="rss" size={14} />
         </a>
       </div>
-      <p>© {new Date().getFullYear()} Kyle Anderson</p>
     </footer>
   </body>
 </html>

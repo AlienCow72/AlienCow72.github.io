@@ -1,0 +1,281 @@
+---
+import Icon from './Icon.astro';
+import ChromecastArt from './ChromecastArt.astro';
+import { chromecastScreens, projects } from '../data/site';
+const project = projects.find(({ art }) => art === 'chromecast')!;
+const captures = [
+  { label: 'Dashboard', image: chromecastScreens.dashboard },
+  { label: 'Launcher', image: chromecastScreens.launcher },
+  { label: 'Data Hub', image: chromecastScreens.dataHub },
+];
+---
+
+<div class="screens" data-screens>
+  <a
+    class="project-card flow-preview"
+    href={`/projects/${project.slug}/`}
+    aria-label="How the Mac, data hub, and TV connect"
+  >
+    <ChromecastArt />
+  </a>
+  <button
+    class="zoom"
+    aria-label="Enlarge screenshot"
+    aria-haspopup="dialog"
+    hidden
+  >
+    {captures.map(({ image: { src, alt } }) => (
+      <img
+        src={src.src}
+        alt={alt}
+        width={src.width}
+        height={src.height}
+        hidden
+      />
+    ))}
+    <span>
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+      </svg>
+    </span>
+  </button>
+  <div class="capture-nav">
+    <button aria-label="Previous screenshot" data-step="-1">
+      <Icon size={16} />
+    </button>
+    <span class="capture-title" aria-live="polite">
+      <span>Mac to TV</span>
+      {captures.map(({ label }) => (
+        <span hidden>{label}</span>
+      ))}
+    </span>
+    <button aria-label="Next screenshot" data-step="1">
+      <Icon size={16} />
+    </button>
+  </div>
+  <dialog aria-label="Chromecast screenshots">
+    <button class="close" aria-label="Close screenshot">
+      ×
+    </button>
+    <div class="large-screen"></div>
+    <div class="capture-nav">
+      <button aria-label="Previous screenshot" data-step="-1">
+        <Icon />
+      </button>
+      <span class="expanded-title" aria-live="polite"></span>
+      <button aria-label="Next screenshot" data-step="1">
+        <Icon />
+      </button>
+    </div>
+  </dialog>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-screens]').forEach((view) => {
+    const zoom = view.querySelector<HTMLButtonElement>('.zoom')!;
+    const flow = view.querySelector<HTMLElement>('.flow-preview')!;
+    const images = view.querySelectorAll<HTMLImageElement>('.zoom img');
+    const labels = view.querySelectorAll<HTMLElement>('.capture-title span');
+    const modal = view.querySelector('dialog')!;
+    let index = 0;
+    function show(offset: number) {
+      // The first slide links to the project. Only screenshots can be enlarged.
+      const first = modal.open ? 1 : 0;
+      index += offset;
+      if (index < first) index = labels.length - 1;
+      if (index >= labels.length) index = first;
+      zoom.hidden = index === 0;
+      flow.hidden = !zoom.hidden;
+      images.forEach((image, i) => {
+        image.hidden = i + 1 !== index;
+      });
+      labels.forEach((label, i) => {
+        label.hidden = i !== index;
+      });
+      if (modal.open) {
+        modal
+          .querySelector('.large-screen')!
+          .replaceChildren(images[index - 1].cloneNode());
+        modal.querySelector('.expanded-title')!.textContent =
+          labels[index].textContent;
+      }
+    }
+    zoom.addEventListener('click', () => {
+      modal.showModal();
+      show(0);
+    });
+    modal
+      .querySelector('.close')!
+      .addEventListener('click', () => modal.close());
+    modal.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        show(e.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+    view.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((btn) => {
+      btn.addEventListener('click', () => show(Number(btn.dataset.step)));
+    });
+  });
+</script>
+<style>
+  .screens {
+    position: relative;
+    min-width: 0;
+    align-self: center;
+    width: 100%;
+  }
+  button {
+    color: var(--text);
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  .flow-preview {
+    width: 100%;
+    aspect-ratio: 16/9;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 6%;
+    background: #12111047;
+    border-radius: 12px;
+  }
+  .zoom {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16/9;
+    background: #181817;
+    border-radius: 12px;
+    position: relative;
+    padding: 5px;
+    box-shadow:
+      0 13px 25px -8px #0008,
+      0 0 0 1px #88867b,
+      inset 0 1px 2px #dad3b57a;
+    transition: transform 0.4s;
+  }
+  .zoom img {
+    position: absolute;
+    inset: 5px;
+    display: block;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .zoom span {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    background: #111b;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 100%;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .zoom:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+  .capture-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--muted);
+    font: 500 0.82rem var(--sans);
+    margin-top: 8px;
+  }
+  .capture-nav button,
+  .close {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: inherit;
+  }
+  .capture-nav button:hover,
+  .close:hover {
+    background: #ffffff1c;
+    color: var(--text);
+  }
+  .capture-nav button:first-child {
+    transform: rotate(180deg);
+  }
+  .capture-nav > span {
+    min-width: 86px;
+    text-align: center;
+  }
+  dialog {
+    width: min(95vw, 1350px);
+    margin: auto;
+    padding: 50px 12px 8px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+  }
+  dialog::backdrop {
+    background: #0b0c0bbb;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .large-screen :global(img) {
+    display: block;
+    max-height: 70vh;
+    max-height: 70dvh;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    margin: auto;
+  }
+  .close {
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .zoom:is(:hover, :focus-visible) {
+      transform: scale(1.012);
+    }
+    .zoom img:not([hidden]) {
+      animation: develop 0.32s ease-out;
+    }
+    @keyframes develop {
+      from {
+        opacity: 0.55;
+        transform: scale(0.985);
+      }
+    }
+  }
+  @media (max-width: 600px) {
+    .zoom {
+      padding: 3px;
+    }
+    .zoom img {
+      inset: 3px;
+      width: calc(100% - 6px);
+      height: calc(100% - 6px);
+    }
+    .capture-nav {
+      margin-top: 2px;
+    }
+  }
+</style>

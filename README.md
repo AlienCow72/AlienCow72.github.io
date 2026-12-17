@@ -1,6 +1,6 @@
 # Kyle Anderson — personal website
 
-A static Astro website for writing, projects, and **KMA consultant**. Charcoal, warm gold, editorial typography, and an interactive Canvas signal field inspired by code, music, and AI.
+A static Astro website for writing, projects, and **KMA consultant**. Charcoal, warm gold, editorial typography, and animated Canvas backgrounds that change with each section.
 
 ## Develop
 
@@ -22,15 +22,15 @@ npm run prettier:fix  # Apply formatting
 
 ## Edit the site
 
-| Content                                            | Location                     |
-| -------------------------------------------------- | ---------------------------- |
-| Name, email, business name, social links, projects | `src/data/site.ts`           |
-| Homepage                                           | `src/pages/index.astro`      |
-| Consulting services                                | `src/pages/consulting.astro` |
-| Writing                                            | `src/content/blog/`          |
-| Colors, layout, responsive styles                  | `src/styles/global.css`      |
-| Interactive hero                                   | `src/scripts/signal.ts`      |
-| Metadata, navigation, footer                       | `src/layouts/Layout.astro`   |
+| Content                                            | Location                          |
+| -------------------------------------------------- | --------------------------------- |
+| Name, email, business name, social links, projects | `src/data/site.ts`                |
+| Homepage                                           | `src/pages/index.astro`           |
+| Consulting services                                | `src/pages/consulting.astro`      |
+| Writing                                            | `src/content/blog/`               |
+| Colors, layout, responsive styles                  | `src/styles/global.css`           |
+| Background animations                              | `src/scripts/background-field.ts` |
+| Metadata, navigation, footer                       | `src/layouts/Layout.astro`        |
 
 The two professional project summaries come from the previous repository’s supplied portfolio content. The third project describes this site. Contact buttons open an email draft using the existing portfolio email; there is no form service or backend.
 
@@ -135,4 +135,4 @@ import BrandMark from './components/BrandMark.astro';
 
 The component defaults to a solid mark inheriting the surrounding text color. Set `fill` and `stroke` independently for a filled mark with a contrasting outline; `variant="outline"` leaves the silhouette unfilled and strokes its contours. `strokeWidth` is in SVG viewBox units and scales with the icon. Use modest widths to preserve the narrow spaces in the design.
 
-The header home link uses the mark in the site's near-white text color (44px on desktop, 34px on mobile). The component is decorative, so a containing link or button should provide its accessible name, as the header's “Kyle Anderson home” link does. For direct SVG use, import the asset as an Astro component and override its root `fill`, `stroke`, or `color` attributes. CSS color does not cross an external `<img>` boundary; use an inline SVG for contextual colors.
+The header home link uses the mark in gold (36px on desktop, 30px on mobile). The component is decorative, so a containing link or button should provide its accessible name, as the header's “Kyle Anderson home” link does. For direct SVG use, import the asset as an Astro component and override its root `fill`, `stroke`, or `color` attributes. CSS color does not cross an external `<img>` boundary; use an inline SVG for contextual colors.

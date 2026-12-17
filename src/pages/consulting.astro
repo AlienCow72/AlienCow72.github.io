@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/dm-sans/wght-italic.css';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import LiquidGlass from '../components/LiquidGlass.astro';
@@ -8,7 +9,6 @@ import { site } from '../data/site';
 const categories = [
   {
     id: 'professional',
-    jumpLabel: 'Professional',
     accent: 'var(--gold)',
     title: 'Professional consulting',
     contact: 'Discuss a project',
@@ -48,7 +48,6 @@ const categories = [
   },
   {
     id: 'personal',
-    jumpLabel: 'Personal',
     accent: '#a5c5ad',
     title: 'Personal tech help',
     contact: 'Ask about personal tech help',
@@ -93,99 +92,260 @@ const categories = [
   title={site.business}
   description="Websites, apps, and automation for businesses, plus smart home setup and one-on-one Apple device help from Kyle Anderson."
 >
-  <div class="wrap page-content">
-    <div class="consulting">
-      <LiquidGlass as="header" class="intro">
-        <h1>Technology help for work and home</h1>
+  <div class="consulting page-content">
+    <div class="wrap">
+      <header class="page-header">
+        <p class="eyebrow">{site.business}</p>
+        <h1>
+          Technology for
+          <br />
+          <em>work &amp; home.</em>
+        </h1>
         <p>
-          I’m Kyle Anderson. I build websites, apps, and automations for
-          businesses, and help people set up smart homes and get more
-          comfortable with their Apple devices.
+          I build websites and custom tools for businesses. At home, I help with
+          Wi‑Fi, smart devices and Apple setup.
         </p>
-      </LiquidGlass>
+      </header>
+    </div>
 
-      <nav class="service-jumps" aria-label="Jump to a consulting category">
-        {categories.map(({ id, jumpLabel, accent }) => (
-          <LiquidGlass
-            as="a"
-            class="service-jump"
-            href={`#${id}`}
-            accent={accent}
-          >
-            {jumpLabel}
-            <span class="down-arrow">
-              <Icon name="arrow" size={16} />
-            </span>
-          </LiquidGlass>
-        ))}
-      </nav>
-
-      <div class="service-categories">
-        {categories.map(({ id, title, accent, services, contact, subject }) => (
-          <section
-            class="service-category"
-            id={id}
-            aria-labelledby={`${id}-heading`}
-            tabindex="-1"
-          >
-            <h2 id={`${id}-heading`}>{title}</h2>
-            <ul class="service-grid" role="list">
-              {services.map((service) => (
-                <LiquidGlass as="li" class="service-card" accent={accent}>
-                  <ConsultingServiceArt kind={service.art} />
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                </LiquidGlass>
-              ))}
-            </ul>
-            <a
-              class="service-contact"
-              href={`mailto:${site.email}?subject=${encodeURIComponent(subject)}`}
-            >
-              {contact}
-              <Icon name="northeast" size={16} />
-            </a>
-          </section>
-        ))}
+    <div class="service-bar">
+      <div class="service-switch" role="group" aria-label="Filter services">
+        <button type="button" data-service="professional" aria-pressed="false">
+          Work
+        </button>
+        <button
+          type="button"
+          data-service="all"
+          aria-pressed="true"
+          title="Show all services"
+        >
+          <span data-connector>&amp;</span>
+          <span class="sr-only">Show all services</span>
+        </button>
+        <button type="button" data-service="personal" aria-pressed="false">
+          Home
+        </button>
       </div>
+    </div>
+
+    <div class="service-categories wrap">
+      {categories.map(({ id, title, accent, services, contact, subject }) => (
+        <section
+          class="service-category"
+          id={id}
+          aria-labelledby={`${id}-heading`}
+          tabindex="-1"
+        >
+          <h2 id={`${id}-heading`}>{title}</h2>
+          <ul class="service-grid" role="list">
+            {services.map((service) => (
+              <LiquidGlass as="li" class="service-card" accent={accent}>
+                <ConsultingServiceArt kind={service.art} />
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+              </LiquidGlass>
+            ))}
+          </ul>
+          <a
+            class="service-contact"
+            href={`mailto:${site.email}?subject=${encodeURIComponent(subject)}`}
+          >
+            {contact}
+            <Icon name="northeast" size={16} />
+          </a>
+        </section>
+      ))}
     </div>
   </div>
 </Layout>
 
+<script>
+  const mast = document.querySelector('.mast')!;
+  const fade = document.querySelector<HTMLElement>('.header-fade')!;
+  const bar = document.querySelector<HTMLElement>('.service-bar')!;
+  const selector = document.querySelector('.service-switch')!;
+  const buttons =
+    selector.querySelectorAll<HTMLButtonElement>('[data-service]');
+  const connector = selector.querySelector('[data-connector]')!;
+  const services = document.querySelector('.service-categories')!;
+  const sections = services.querySelectorAll<HTMLElement>('.service-category');
+
+  // Ease at both ends of the scroll range, with no time lag on reversal.
+  function smoothstep(value: number) {
+    const t = Math.max(0, Math.min(1, value));
+    return t * t * (3 - 2 * t);
+  }
+
+  function updateFade() {
+    const gap =
+      bar.getBoundingClientRect().top - mast.getBoundingClientRect().bottom;
+    // Extend the header fade first. The glass stays frosted until the last 48px.
+    fade.style.setProperty('--reach', String(1 - smoothstep(gap / 100)));
+    bar.style.setProperty('--frost', String(smoothstep(gap / 48)));
+  }
+  window.addEventListener('scroll', updateFade, { passive: true });
+  window.addEventListener('resize', updateFade);
+  updateFade();
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      // Check before hiding cards, which can move the browser's scroll anchor.
+      const scrolledPastStart =
+        services.getBoundingClientRect().top <
+        selector.getBoundingClientRect().bottom;
+      const selected = button.dataset.service;
+      connector.textContent = selected === 'all' ? '&' : 'or';
+      buttons.forEach((item) => {
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+      sections.forEach((section) => {
+        section.hidden = selected !== 'all' && section.id !== selected;
+      });
+      if (scrolledPastStart) {
+        services.scrollIntoView({ behavior: 'instant' });
+      }
+    });
+  });
+</script>
+
 <style>
   .consulting {
     --glass-gap: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .page-header h1 {
+    font-size: clamp(3.2rem, 6.3vw, 4.75rem);
+    line-height: 1.01;
+  }
+
+  .page-header h1 + p {
+    font-size: clamp(1.1rem, 1.65vw, 1.25rem);
+    line-height: 1.6;
+    max-width: 54ch;
+    margin-top: 20px;
+    text-wrap: pretty;
+  }
+
+  .service-bar {
+    --frost: 1;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 5;
+    padding: 3px 0 13px;
+    margin-bottom: 22px;
+  }
+
+  .service-switch {
+    --glass: blur(calc(6px + 30px * var(--frost)))
+      saturate(calc(1 + 0.55 * var(--frost)));
+    --sheen: calc(0.13 * var(--frost));
+    --side: 82px;
+    --middle: 54px;
+    --pad: 4px;
+    --gap: 2px;
+    --step: calc(var(--side) + var(--gap));
+    position: relative;
     display: grid;
-    gap: var(--glass-gap);
-    margin-top: clamp(1rem, 3vw, 2.25rem);
+    grid-template-columns: var(--side) var(--middle) var(--side);
+    gap: var(--gap);
+    width: max-content;
+    margin: auto;
+    padding: var(--pad);
+    border: 1px solid #8faef93d;
+    border-radius: 30px;
+    -webkit-backdrop-filter: var(--glass);
+    backdrop-filter: var(--glass);
+    background:
+      linear-gradient(155deg, rgb(255 255 255 / var(--sheen)), transparent 49%),
+      linear-gradient(118deg, #8faef920, #8faef909 65%, #8faef915),
+      color-mix(in srgb, #fbf1c70d calc(100% * var(--frost)), #20201f52);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / calc(0.04 + 0.09 * var(--frost))),
+      0 5px 20px rgb(0 0 0 / var(--sheen));
   }
 
-  .intro {
-    padding: clamp(1.125rem, 3vw, 2.25rem);
+  /* Move one highlight between the three buttons, resizing it for the connector. */
+  .service-switch::before {
+    content: '';
+    position: absolute;
+    inset: var(--pad) auto var(--pad) var(--pad);
+    width: var(--middle);
+    transform: translateX(var(--step));
+    pointer-events: none;
+    background: linear-gradient(145deg, #f898ae30, #f898ae0f 95%), #fbf1c70b;
+    border-radius: 26px;
+    box-shadow:
+      inset 0 1px #f898ae42,
+      inset 0 0 0 1px #ffffff06;
   }
 
-  .intro h1 {
-    font-size: clamp(2rem, 5.6vw, 4.5rem);
-    line-height: 1.05;
-    text-wrap: balance;
+  .service-switch:has(
+      [data-service='professional'][aria-pressed='true']
+    )::before {
+    width: var(--side);
+    transform: translateX(0);
   }
 
-  .intro p {
-    max-width: 62ch;
-    margin-top: 0.75rem;
+  .service-switch:has([data-service='personal'][aria-pressed='true'])::before {
+    width: var(--side);
+    transform: translateX(calc(var(--step) + var(--middle) + var(--gap)));
   }
 
-  .intro p,
-  .service-card p {
+  .service-switch button {
+    position: relative;
+    background: none;
+    border: none;
+    border-radius: 26px;
+    min-height: 38px;
+    padding: 0;
+    scroll-margin-top: -24px;
+    font-size: 0.9rem;
+    font-weight: 500;
     color: var(--muted);
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
-    line-height: 1.65;
+  }
+
+  .service-switch button:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .service-switch
+    button:is([aria-pressed='true'], [data-service='all'], :hover) {
+    color: var(--gold);
+  }
+
+  .service-switch button[aria-pressed='true'] {
+    font-weight: 750;
+    font-style: italic;
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .service-switch::before {
+      transition:
+        transform var(--pill-duration) var(--pill-easing),
+        width var(--pill-duration) var(--pill-easing);
+    }
+    .service-switch button {
+      transition: color 180ms;
+    }
+  }
+
+  @media (scripting: none) {
+    .service-bar {
+      display: none;
+    }
+  }
+
+  .service-categories,
+  .service-category,
+  .service-contact {
+    scroll-margin-top: 54px;
   }
 
   .service-categories {
     display: grid;
     gap: clamp(1.75rem, 4vw, 3rem);
-    margin-top: clamp(0.75rem, 2vw, 1.25rem);
   }
 
   .service-category:focus-visible {
@@ -194,8 +354,6 @@ const categories = [
   }
 
   .service-category h2 {
-    font-size: clamp(2rem, 4vw, 3.125rem);
-    letter-spacing: -0.025em;
     margin-bottom: var(--glass-gap);
   }
 
@@ -221,7 +379,9 @@ const categories = [
   }
 
   .service-card p {
+    color: var(--muted);
     font-size: 1rem;
+    line-height: 1.65;
   }
 
   .service-contact {
@@ -237,8 +397,36 @@ const categories = [
     text-underline-offset: 0.25em;
   }
 
-  .service-jumps {
-    display: none;
+  @media (max-width: 780px) {
+    .page-header .eyebrow {
+      font-size: 0.76rem;
+      margin-bottom: 15px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(2.7rem, 12.8vw, 3.5rem);
+    }
+
+    .page-header h1 + p {
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      margin-top: 16px;
+    }
+
+    .service-bar {
+      padding-block: 2px 10px;
+      margin-bottom: 16px;
+    }
+
+    .service-switch {
+      --side: 80px;
+      --middle: 52px;
+      --pad: 3px;
+    }
+
+    .service-switch button {
+      min-height: 42px;
+    }
   }
 
   @media (max-width: 900px) {
@@ -250,31 +438,6 @@ const categories = [
   @media (max-width: 560px) {
     .service-grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 720px) {
-    .service-jumps {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--glass-gap);
-    }
-
-    .service-jump {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.375rem;
-      min-height: 44px;
-      padding-inline: 0.25rem;
-      color: var(--glass-accent);
-      font-size: 0.9375rem;
-      font-weight: 600;
-    }
-
-    .down-arrow {
-      display: inline-flex;
-      transform: rotate(90deg);
     }
   }
 </style>

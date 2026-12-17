@@ -1,147 +1,129 @@
 ---
 import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import headshot from '../assets/kyle-anderson.jpg';
-import Layout from '../layouts/Layout.astro';
-import SignalField from '../components/SignalField.astro';
 import Icon from '../components/Icon.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import PostCard from '../components/PostCard.astro';
-import LiquidGlass from '../components/LiquidGlass.astro';
-import { site, projects } from '../data/site';
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
+import Work from '../components/Work.astro';
+import Notes from '../components/Notes.astro';
+const posts = (
+  await getCollection('blog', ({ data }) => !data.draft && !data.sample)
+)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 ---
 
 <Layout>
-  <section class="hero wrap">
-    <p class="eyebrow hero-eyebrow">
-      <span class="gold-line" aria-hidden="true"></span>
-      <span class="hero-tagline">
-        <span>Developer.</span>
-        <span>Consultant.</span>
-        <span>Endlessly curious.</span>
-      </span>
-    </p>
-    <div class="hero-copy">
-      <h1>
-        A curious mind.
-        <br />A <em>builder</em> at heart.
-      </h1>
-      <p class="hero-description">
-        I’m Kyle. I connect systems, turn ideas into software, and find
-        inspiration somewhere between code and music.
-      </p>
-      <div class="hero-actions">
-        <a class="button" href="/projects/">
-          Explore my work <Icon name="northeast" size={18} />
-        </a>
-        <a class="text-link" href="/blog/">
-          A few things on my mind <Icon name="arrow" size={17} />
-        </a>
+  <div class="measure">
+    <section class="landscape">
+      <div class="lead">
+        <div class="hello">Hi, I’m Kyle.</div>
+        <h1>
+          A curious mind.
+          <br />A <em>builder</em> at heart.
+        </h1>
+        <p>
+          I’m a developer and consultant. I connect systems and write about code
+          and music.
+        </p>
+        <div class="steps">
+          <a class="action" href="#projects">
+            See my work <Icon size={18} />
+          </a>
+          <a class="jump" href="/blog/">
+            Read my writing <Icon size={16} />
+          </a>
+        </div>
       </div>
-    </div>
-    <div class="hero-portrait">
       <Image
+        class="portrait"
         src={headshot}
         alt="Kyle Anderson"
         widths={[240, 400, 600, 800]}
-        sizes="(max-width: 360px) 140px, (max-width: 600px) 160px, (max-width: 900px) 320px, (max-width: 1100px) 350px, 400px"
-        format="webp"
+        sizes="(max-width: 780px) min(50vw, 224px), min(30vw, 384px)"
         loading="eager"
         fetchpriority="high"
+        format="webp"
       />
-    </div>
-    <div class="hero-signal">
-      <SignalField />
-    </div>
-  </section>
-  <section class="section wrap" id="about">
-    <div class="about-layout">
-      <div>
-        <p class="section-index home-section-index">01 / A LITTLE ABOUT ME</p>
-        <h2>
-          Practical by nature.
-          <br />
-          <em>Curious</em> by default.
-        </h2>
-      </div>
-      <div class="about-copy">
-        <p>
-          I like understanding how things work. Even more, I like making them
-          work better together.
-        </p>
-        <p>
-          My work spans software development, integrations, and the messy,
-          interesting space between a business problem and a useful solution.
-          Away from the technical side, this is also a place to explore music,
-          new ideas, and the things worth paying attention to.
-        </p>
-        <a class="text-link gold" href="/consulting/">
-          Meet the consulting side <Icon name="arrow" size={18} />
-        </a>
-      </div>
-    </div>
-  </section>
-  <section class="section selected-work wrap">
-    <div class="section-heading">
-      <div>
-        <p class="section-index home-section-index">02 / PROJECTS</p>
-        <h2>
-          Ideas, put to work<span class="gold">.</span>
-        </h2>
-      </div>
-      <a class="text-link" href="/projects/">
-        All projects <Icon name="arrow" size={18} />
-      </a>
-    </div>
-    <div class="project-grid">
-      {projects.map((project) => (
-        <ProjectCard project={project} />
-      ))}
-    </div>
-  </section>
-  <LiquidGlass as="section" class="consulting-band wrap">
-    <div class="consulting-mark" aria-hidden="true">
-      ↗
-    </div>
-    <div>
-      <p class="eyebrow">{site.business}</p>
-      <h2>
-        A technical partner.
-        <br />A human approach.
-      </h2>
-      <p>Thoughtful software, connected systems, and a clearer path forward.</p>
-    </div>
-    <a class="button button-outline" href="/consulting/">
-      Let’s build something <Icon name="northeast" size={18} />
-    </a>
-  </LiquidGlass>
-  <section class="section wrap writing-section">
-    <div class="section-heading">
-      <div>
-        <p class="section-index home-section-index">
-          03 / NOTES &amp; EXPLORATIONS
-        </p>
-        <h2>
-          Ideas worth following<span class="gold">.</span>
-        </h2>
-      </div>
-      <a class="text-link" href="/blog/">
-        All writing <Icon name="arrow" size={18} />
-      </a>
-    </div>
-    <div class="post-grid">
-      {posts.map((post) => (
-        <PostCard post={post} />
-      ))}
-    </div>
-  </section>
-  <section class="closing wrap">
-    <a href={`mailto:${site.email}`}>
-      Have something in mind? <em>Let’s talk.</em>
-      <Icon name="northeast" size={32} />
-    </a>
-  </section>
+    </section>
+    <Work />
+    <Notes posts={posts} />
+  </div>
 </Layout>
+<style>
+  .landscape {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: clamp(24px, 1.8vw, 36px) 0 clamp(32px, 2.7vw, 50px);
+  }
+  .portrait {
+    justify-self: center;
+    width: min(30vw, 384px);
+  }
+  .hello {
+    font-size: 1.125rem;
+    font-weight: 540;
+  }
+  h1 {
+    font-size: clamp(3rem, 5.85vw, 5.15rem);
+    line-height: 1.01;
+    letter-spacing: -0.052em;
+    margin: 26px 0 15px 0;
+  }
+  .lead p {
+    font-size: clamp(1.075rem, 1.38vw, 1.225rem);
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: min(95%, 44ch);
+    text-wrap: pretty;
+  }
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 28px;
+  }
+  .steps .action :global(svg) {
+    transform: rotate(90deg);
+  }
+  @media (max-width: 900px) {
+    .steps {
+      gap: 16px;
+    }
+    .steps .action {
+      padding-inline: 14px;
+      gap: 8px;
+    }
+  }
+  @media (max-width: 780px) {
+    .landscape {
+      display: flex;
+      flex-direction: column-reverse;
+      text-align: center;
+      gap: 8px;
+      padding-block: 12px 40px;
+    }
+    .portrait {
+      width: min(50vw, 224px);
+    }
+    .hello {
+      font-size: 1rem;
+    }
+    h1 {
+      font-size: clamp(2.35rem, 11.55vw, 3rem);
+      margin: 14px 0 7px;
+    }
+    .lead p {
+      font-size: 1rem;
+      line-height: 1.42;
+      max-width: 42ch;
+      margin-inline: auto;
+      text-wrap: balance;
+    }
+    .steps {
+      display: none;
+    }
+  }
+</style>
