@@ -321,8 +321,8 @@ const barHeights = [
       display: none;
     }
   }
-  /* Reserve independent rows even when the captions wrap at narrow widths. */
-  .project-art:has(.diagram-stage) {
+  /* Keep the caption rows easy to override in cards that hide both captions. */
+  .project-art:where(:has(.diagram-stage)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(40px, auto) minmax(180px, 1fr) minmax(
