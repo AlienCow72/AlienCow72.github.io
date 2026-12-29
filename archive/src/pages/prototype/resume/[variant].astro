@@ -1,0 +1,12 @@
+---
+import Resume from '../../../components/Resume.astro';
+import { layouts, type ResumeLayout } from '../../../data/resume';
+export function getStaticPaths() {
+  return (Object.keys(layouts) as ResumeLayout[]).map((variant) => ({
+    params: { variant },
+    props: { variant },
+  }));
+}
+---
+
+<Resume variant={Astro.props.variant} review />

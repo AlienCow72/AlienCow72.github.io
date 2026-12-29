@@ -116,13 +116,6 @@ svg {
   letter-spacing: 0;
   line-height: 1.5;
 }
-.home-mark {
-  display: block;
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  color: var(--text);
-}
 h1 {
   font-size: clamp(3.25rem, 5.6vw, 5rem);
   line-height: 1.05;
@@ -164,7 +157,6 @@ h1 {
 .text-link:hover svg {
   transform: translateX(4px);
 }
-.project-grid,
 .post-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -365,45 +357,8 @@ h1 {
 .art-web .diagram-foot {
   margin-top: auto;
 }
-.project-card-body {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-.project-action {
-  margin-top: auto;
-  padding-top: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--gold);
-  font-size: 1rem;
-}
 .project-card:focus-visible {
   outline-offset: 6px;
-}
-.project-card-body .eyebrow {
-  font-size: 1rem;
-  color: var(--gold);
-  letter-spacing: 0;
-}
-.project-card-body h3 {
-  font-family: var(--serif);
-  font-size: 1.8125rem;
-  margin-block: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.project-card-body h3 svg {
-  width: 17px;
-}
-.project-card-body > p:not(.eyebrow) {
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.8;
-  min-height: 0;
 }
 .tags {
   display: flex;
@@ -487,9 +442,6 @@ h1 {
 }
 .page-content {
   padding-bottom: 90px;
-}
-.page-content .project-grid {
-  row-gap: 30px;
 }
 .filter-bar {
   display: flex;
@@ -636,12 +588,6 @@ h1 {
   height: 100px;
 }
 @media (max-width: 1100px) {
-  .project-card-body {
-    padding: 20px;
-  }
-  .project-card-body h3 {
-    font-size: 1.5625rem;
-  }
   .project-art {
     padding: 20px;
   }
@@ -652,7 +598,6 @@ h1 {
   }
 }
 @media (max-width: 800px) {
-  .project-grid,
   .post-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
@@ -675,19 +620,6 @@ h1 {
     font-size: 0.875rem;
     letter-spacing: 0.6px;
   }
-  .project-card-body {
-    padding: 16px;
-  }
-  .project-card-body h3 {
-    font-size: 1.4375rem;
-  }
-  .project-card-body > p:not(.eyebrow) {
-    font-size: 1rem;
-  }
-  .project-card-body .eyebrow {
-    font-size: 1rem;
-    letter-spacing: 0.5px;
-  }
   .tags span {
     font-size: 1rem;
     padding: 4px;
@@ -706,7 +638,6 @@ h1 {
   }
 }
 @media (max-width: 600px) {
-  .project-grid,
   .post-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 27px;
@@ -728,19 +659,6 @@ h1 {
   }
   .diagram-line {
     width: 30px;
-  }
-  .project-card-body {
-    padding: 24px;
-  }
-  .project-card-body h3 {
-    font-size: 1.9375rem;
-  }
-  .project-card-body > p:not(.eyebrow) {
-    font-size: 1.125rem;
-    min-height: 0;
-  }
-  .project-card-body .eyebrow {
-    font-size: 1rem;
   }
   .tags span {
     font-size: 1rem;
@@ -845,10 +763,6 @@ h1 {
   }
 }
 @media (max-width: 600px) {
-  .home-mark {
-    width: 44px;
-    height: 44px;
-  }
   .project-art {
     padding: 16px;
   }
@@ -867,9 +781,6 @@ h1 {
   .web-diagram {
     top: 50px;
     height: 125px;
-  }
-  .project-card-body h3 {
-    font-size: 1.8125rem;
   }
   .page-header h1 {
     font-size: clamp(1.875rem, 9vw, 3.375rem);

@@ -38,9 +38,14 @@ import Layout from '../layouts/Layout.astro';
         providers. As development manager, I split my time between writing code
         and helping clients get those integrations up and running.
       </p>
-      <a class="action" href="/KyleAnderson-Resume.pdf" download>
-        <Icon name="download" size={19} /> Download résumé (PDF)
-      </a>
+      <div class="resume-links">
+        <a class="action" href="/resume/">
+          View résumé <Icon size={19} />
+        </a>
+        <a class="text-link" href="/KyleAnderson-Resume-Monogram.pdf" download>
+          <Icon name="download" size={19} /> Download résumé (PDF)
+        </a>
+      </div>
     </header>
 
     <LiquidGlass
@@ -143,6 +148,12 @@ import Layout from '../layouts/Layout.astro';
   .email,
   .interests a {
     color: var(--gold);
+  }
+  .resume-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
   }
   .bio > p {
     margin-block: 26px;

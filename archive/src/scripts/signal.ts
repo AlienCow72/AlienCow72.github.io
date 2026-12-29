@@ -3,7 +3,7 @@ import {
   spinRecord,
   type Particle,
   type Sculpture,
-} from './signal-shapes';
+} from '../../../src/scripts/signal-shapes';
 import { setupSignalTilt } from './signal-tilt';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#signal-canvas');
