@@ -62,32 +62,37 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   </div>
 </Layout>
 <script>
-  let selected = 'All';
-  const search = document.querySelector<HTMLInputElement>('#post-search')!;
-  const cards = document.querySelectorAll<HTMLElement>('#post-list .post-card');
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  function filter() {
-    const query = search.value.trim().toLowerCase();
-    let count = 0;
-    cards.forEach((card) => {
-      const match =
-        (selected === 'All' || card.dataset.category === selected) &&
-        (card.dataset.search || '').includes(query);
-      card.hidden = !match;
-      if (match) count++;
-    });
-    document.querySelector<HTMLElement>('#empty-state')!.hidden = count > 0;
-    document.querySelector<HTMLElement>('#filter-status')!.textContent =
-      `${count} ${count === 1 ? 'article' : 'articles'} found`;
-  }
-  buttons.forEach((button) =>
-    button.addEventListener('click', () => {
-      selected = button.dataset.filter || 'All';
-      buttons.forEach((item) =>
-        item.setAttribute('aria-pressed', String(item === button)),
-      );
-      filter();
-    }),
-  );
-  search.addEventListener('input', filter);
+  import { onPage } from '../../scripts/on-page';
+  onPage('.filter-bar', (bar) => {
+    let selected = 'All';
+    const search = bar.querySelector<HTMLInputElement>('#post-search')!;
+    const cards = document.querySelectorAll<HTMLElement>(
+      '#post-list .post-card',
+    );
+    const buttons = bar.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    function filter() {
+      const query = search.value.trim().toLowerCase();
+      let count = 0;
+      cards.forEach((card) => {
+        const match =
+          (selected === 'All' || card.dataset.category === selected) &&
+          (card.dataset.search || '').includes(query);
+        card.hidden = !match;
+        if (match) count++;
+      });
+      document.querySelector<HTMLElement>('#empty-state')!.hidden = count > 0;
+      document.querySelector<HTMLElement>('#filter-status')!.textContent =
+        `${count} ${count === 1 ? 'article' : 'articles'} found`;
+    }
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        selected = button.dataset.filter || 'All';
+        buttons.forEach((item) =>
+          item.setAttribute('aria-pressed', String(item === button)),
+        );
+        filter();
+      }),
+    );
+    search.addEventListener('input', filter);
+  });
 </script>

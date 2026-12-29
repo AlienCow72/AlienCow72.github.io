@@ -160,51 +160,55 @@ const categories = [
 </Layout>
 
 <script>
-  const mast = document.querySelector('.mast')!;
-  const fade = document.querySelector<HTMLElement>('.header-fade')!;
-  const bar = document.querySelector<HTMLElement>('.service-bar')!;
-  const selector = document.querySelector('.service-switch')!;
-  const buttons =
-    selector.querySelectorAll<HTMLButtonElement>('[data-service]');
-  const connector = selector.querySelector('[data-connector]')!;
-  const services = document.querySelector('.service-categories')!;
-  const sections = services.querySelectorAll<HTMLElement>('.service-category');
+  import { onPage } from '../scripts/on-page';
+  onPage('.consulting', (page, signal) => {
+    const mast = document.querySelector('.mast')!;
+    const fade = document.querySelector<HTMLElement>('.header-fade')!;
+    const bar = page.querySelector<HTMLElement>('.service-bar')!;
+    const selector = page.querySelector('.service-switch')!;
+    const buttons =
+      selector.querySelectorAll<HTMLButtonElement>('[data-service]');
+    const connector = selector.querySelector('[data-connector]')!;
+    const services = document.querySelector('.service-categories')!;
+    const sections =
+      services.querySelectorAll<HTMLElement>('.service-category');
 
-  // Ease at both ends of the scroll range, with no time lag on reversal.
-  function smoothstep(value: number) {
-    const t = Math.max(0, Math.min(1, value));
-    return t * t * (3 - 2 * t);
-  }
+    // Ease at both ends of the scroll range, with no time lag on reversal.
+    function smoothstep(value: number) {
+      const t = Math.max(0, Math.min(1, value));
+      return t * t * (3 - 2 * t);
+    }
 
-  function updateFade() {
-    const gap =
-      bar.getBoundingClientRect().top - mast.getBoundingClientRect().bottom;
-    // Extend the header fade first. The glass stays frosted until the last 48px.
-    fade.style.setProperty('--reach', String(1 - smoothstep(gap / 100)));
-    bar.style.setProperty('--frost', String(smoothstep(gap / 48)));
-  }
-  window.addEventListener('scroll', updateFade, { passive: true });
-  window.addEventListener('resize', updateFade);
-  updateFade();
+    function updateFade() {
+      const gap =
+        bar.getBoundingClientRect().top - mast.getBoundingClientRect().bottom;
+      // Extend the header fade first. The glass stays frosted until the last 48px.
+      fade.style.setProperty('--reach', String(1 - smoothstep(gap / 100)));
+      bar.style.setProperty('--frost', String(smoothstep(gap / 48)));
+    }
+    window.addEventListener('scroll', updateFade, { passive: true, signal });
+    window.addEventListener('resize', updateFade, { signal });
+    updateFade();
 
-  buttons.forEach((button) => {
-    button.addEventListener('click', () => {
-      if (button.getAttribute('aria-pressed') === 'true') return;
-      // Check before hiding cards, which can move the browser's scroll anchor.
-      const scrolledPastStart =
-        services.getBoundingClientRect().top <
-        selector.getBoundingClientRect().bottom;
-      const selected = button.dataset.service;
-      connector.textContent = selected === 'all' ? '&' : 'or';
-      buttons.forEach((item) => {
-        item.setAttribute('aria-pressed', String(item === button));
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        // Check before hiding cards, which can move the browser's scroll anchor.
+        const scrolledPastStart =
+          services.getBoundingClientRect().top <
+          selector.getBoundingClientRect().bottom;
+        const selected = button.dataset.service;
+        connector.textContent = selected === 'all' ? '&' : 'or';
+        buttons.forEach((item) => {
+          item.setAttribute('aria-pressed', String(item === button));
+        });
+        sections.forEach((section) => {
+          section.hidden = selected !== 'all' && section.id !== selected;
+        });
+        if (scrolledPastStart) {
+          services.scrollIntoView({ behavior: 'instant' });
+        }
       });
-      sections.forEach((section) => {
-        section.hidden = selected !== 'all' && section.id !== selected;
-      });
-      if (scrolledPastStart) {
-        services.scrollIntoView({ behavior: 'instant' });
-      }
     });
   });
 </script>

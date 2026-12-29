@@ -1,8 +1,8 @@
-export {};
+import { onPage } from './on-page';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-document.querySelectorAll<HTMLElement>('.art-data').forEach((art) => {
+onPage('.art-data', (art, signal) => {
   const graph = art.querySelector<HTMLElement>('.data-diagram')!;
   const bars = Array.from(graph.querySelectorAll<HTMLElement>('[data-height]'));
   const sorted = [...bars].sort(
@@ -45,14 +45,16 @@ document.querySelectorAll<HTMLElement>('.art-data').forEach((art) => {
     }
   }
 
-  new IntersectionObserver(([entry]) => {
+  const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     updatePlayback();
-  }).observe(art);
-  new ResizeObserver(() => {
+  });
+  visibility.observe(art);
+  const resize = new ResizeObserver(() => {
     reset();
     updatePlayback();
-  }).observe(graph);
+  });
+  resize.observe(graph);
   hoverTarget.addEventListener('pointerenter', () => {
     hovered = true;
     updatePlayback();
@@ -70,6 +72,11 @@ document.querySelectorAll<HTMLElement>('.art-data').forEach((art) => {
     focused = false;
     updatePlayback();
   });
-  reducedMotion.addEventListener('change', updatePlayback);
-  document.addEventListener('visibilitychange', updatePlayback);
+  reducedMotion.addEventListener('change', updatePlayback, { signal });
+  document.addEventListener('visibilitychange', updatePlayback, { signal });
+  signal.addEventListener('abort', () => {
+    visibility.disconnect();
+    resize.disconnect();
+    reset();
+  });
 });

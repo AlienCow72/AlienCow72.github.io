@@ -9,8 +9,9 @@
   --line: #ebdbb22b;
   --pill-fill: #fbf1c717;
   --pill-rim: inset 0 1px #ffffff25;
-  --pill-duration: 320ms;
-  --pill-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --pill-duration-ms: 400;
+  --pill-duration: calc(var(--pill-duration-ms) * 1ms);
+  --pill-easing: cubic-bezier(0.4, 0, 0.25, 1);
   --serif: 'Newsreader Variable', Georgia, serif;
   --sans: 'DM Sans Variable', sans-serif;
   color-scheme: dark;
@@ -1045,36 +1046,9 @@ h1 {
   border-radius: 26px;
   box-shadow: var(--pill-rim);
 }
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  /* Only the highlight travels between pages. Keep the labels in place. */
-  :root {
-    view-transition-name: none;
-  }
-  .nav-pill {
-    view-transition-name: nav-pill;
-  }
-  ::view-transition {
-    pointer-events: none;
-  }
-  /* Draw one moving pill instead of stretching two rounded snapshots.
-     WebKit can also paint the destination inside the blurred header. */
-  :root:active-view-transition .nav-pill {
-    background: none;
-    box-shadow: none;
-  }
-  ::view-transition-group(nav-pill) {
-    background: var(--pill-fill);
-    border-radius: 26px;
-    box-shadow: var(--pill-rim);
-    animation-duration: var(--pill-duration);
-    animation-timing-function: var(--pill-easing);
-  }
-  ::view-transition-image-pair(nav-pill) {
-    display: none;
-  }
+/* Let the persistent header animate live through Astro's page swap. */
+:root {
+  view-transition-name: none;
 }
 @media (max-width: 1000px) {
   .site-links a {

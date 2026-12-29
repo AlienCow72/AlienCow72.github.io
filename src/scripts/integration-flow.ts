@@ -1,8 +1,9 @@
+import { onPage } from './on-page';
 // The thumbnail plays on hover or keyboard focus. Layout coordinates are measured
 // before the diagram's rotation so the packet follows the actual connector/box.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-document.querySelectorAll<HTMLElement>('.art-integration').forEach((art) => {
+onPage('.art-integration', (art, signal) => {
   const diagram = art.querySelector<HTMLElement>('.integration-diagram')!;
   const nodes = diagram.querySelectorAll<HTMLElement>('.diagram-node');
   const erp = nodes[0];
@@ -75,11 +76,13 @@ document.querySelectorAll<HTMLElement>('.art-integration').forEach((art) => {
     updatePlayback();
   }
 
-  new ResizeObserver(updatePath).observe(diagram);
-  new IntersectionObserver(([entry]) => {
+  const resize = new ResizeObserver(updatePath);
+  resize.observe(diagram);
+  const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     updatePlayback();
-  }).observe(art);
+  });
+  visibility.observe(art);
   hoverTarget.addEventListener('pointerenter', () => {
     hovered = true;
     updatePlayback();
@@ -97,7 +100,11 @@ document.querySelectorAll<HTMLElement>('.art-integration').forEach((art) => {
     focused = false;
     updatePlayback();
   });
-  reducedMotion.addEventListener('change', updatePlayback);
-  document.addEventListener('visibilitychange', updatePlayback);
+  reducedMotion.addEventListener('change', updatePlayback, { signal });
+  document.addEventListener('visibilitychange', updatePlayback, { signal });
   updatePath();
+  signal.addEventListener('abort', () => {
+    visibility.disconnect();
+    resize.disconnect();
+  });
 });

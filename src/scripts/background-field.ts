@@ -1,11 +1,14 @@
-import { createSignalShapes, spinRecord, type Particle } from './signal-shapes';
+import { onPage } from './on-page';
+import type { createSignalShape } from '../lib/signal-shapes';
 
+type Geometry = ReturnType<typeof createSignalShape>;
+const geometries = new Map<string, Geometry>();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const tau = Math.PI * 2;
 const clamp = (n: number) => Math.max(-1, Math.min(1, n));
 const fullScrollSpeed = 1500; // CSS pixels per second
 
-function setup(field: HTMLElement) {
+onPage('[data-field]', (field, signal) => {
   const canvas = field.querySelector('canvas')!;
   const context = canvas.getContext('2d');
   if (!context) return;
@@ -23,7 +26,7 @@ function setup(field: HTMLElement) {
   let waveDirection = 1;
   let tiltMomentum = 0;
   let scrollTilt = 0;
-  let shapes: ReturnType<typeof createSignalShapes>;
+  let geometry = geometries.get(shape);
   let width = 0,
     height = 0,
     t = 0,
@@ -137,7 +140,7 @@ function setup(field: HTMLElement) {
     }
   }
   function sculpture() {
-    shapes ??= createSignalShapes();
+    if (!geometry) return;
     const vinyl = shape === 'vinyl';
     const mark = shape === 'mark';
     const scrollDriven = finePointer?.matches === false;
@@ -160,7 +163,7 @@ function setup(field: HTMLElement) {
       height * (mark ? 0.43 : vinyl ? 0.46 : 0.48),
     );
     const radius = Math.max(0.9, Math.min(1.35, scale / 190));
-    const project = ({ x: dx, y: dy, z: dz, glow = 1 }: Particle) => {
+    const project = (dx: number, dy: number, dz: number, glow: number) => {
       const u = dx * cosYaw + dz * sinYaw;
       const depth = -dx * sinYaw + dz * cosYaw;
       const v = dy * cosPitch - depth * sinPitch;
@@ -173,12 +176,13 @@ function setup(field: HTMLElement) {
       );
     };
     ctx.fillStyle = mark ? '#b8bb26' : '#ffca55';
-    if (vinyl) {
-      shapes.deck.points.forEach(project);
+    for (const [x, y, z, glow] of geometry.points) project(x, y, z, glow);
+    if (geometry.record) {
       ctx.fillStyle = '#9bd1b5';
-      shapes.record.points.forEach((p) => project(spinRecord(p, t)));
-    } else {
-      (shape === 'code' ? shapes.code : shapes.ai).points.forEach(project);
+      const cos = Math.cos(t * 1.1);
+      const sin = Math.sin(t * 1.1);
+      for (const [x, y, z, glow] of geometry.record)
+        project(-0.32 + x * cos - y * sin, x * sin + y * cos, z, glow);
     }
   }
   function draw() {
@@ -238,7 +242,14 @@ function setup(field: HTMLElement) {
     }
   }
   function schedule() {
-    if (frame || !visible || paused || document.hidden) return;
+    if (
+      frame ||
+      !visible ||
+      paused ||
+      document.hidden ||
+      (!landscape && !geometry)
+    )
+      return;
     if (finePointer?.matches === false) {
       if (scrollDelta || shape === 'vinyl') frame = requestAnimationFrame(tilt);
     } else {
@@ -281,7 +292,7 @@ function setup(field: HTMLElement) {
     }
     schedule();
   }
-  new ResizeObserver(([entry]) => {
+  const resize = new ResizeObserver(([entry]) => {
     // Size the drawing surface before the breathing transform is applied.
     width = entry.contentRect.width;
     height = entry.contentRect.height;
@@ -290,11 +301,19 @@ function setup(field: HTMLElement) {
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     draw();
-  }).observe(canvas);
-  new IntersectionObserver(([entry]) => {
+  });
+  resize.observe(canvas);
+  const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
-  }).observe(canvas);
+  });
+  visibility.observe(canvas);
+  signal.addEventListener('abort', () => {
+    resize.disconnect();
+    visibility.disconnect();
+    cancelAnimationFrame(frame);
+    breathing?.cancel();
+  });
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -305,13 +324,15 @@ function setup(field: HTMLElement) {
       ty = e.clientY / innerHeight - 0.5;
       schedule();
     },
-    { passive: true },
+    { passive: true, signal },
   );
   function resetPointer() {
     tx = ty = 0;
     schedule();
   }
-  document.documentElement.addEventListener('pointerleave', resetPointer);
+  document.documentElement.addEventListener('pointerleave', resetPointer, {
+    signal,
+  });
   let previousScroll = window.scrollY;
   document.addEventListener(
     'scroll',
@@ -327,16 +348,20 @@ function setup(field: HTMLElement) {
       scrollDelta += delta;
       schedule();
     },
-    { passive: true },
+    { passive: true, signal },
   );
-  finePointer?.addEventListener('change', () => {
-    breathing?.cancel();
-    breathing = undefined;
-    previousScroll = window.scrollY;
-    scrollTilt = x = y = tx = ty = 0;
-    draw();
-    sync();
-  });
+  finePointer?.addEventListener(
+    'change',
+    () => {
+      breathing?.cancel();
+      breathing = undefined;
+      previousScroll = window.scrollY;
+      scrollTilt = x = y = tx = ty = 0;
+      draw();
+      sync();
+    },
+    { signal },
+  );
   function setPaused(value: boolean) {
     paused = value;
     sync();
@@ -348,7 +373,26 @@ function setup(field: HTMLElement) {
     }
   }
   pause.addEventListener('click', () => setPaused(!paused));
-  reduced.addEventListener('change', () => setPaused(reduced.matches));
-  document.addEventListener('visibilitychange', sync);
-}
-document.querySelectorAll<HTMLElement>('[data-field]').forEach(setup);
+  reduced.addEventListener('change', () => setPaused(reduced.matches), {
+    signal,
+  });
+  document.addEventListener('visibilitychange', sync, { signal });
+
+  if (!landscape && !geometry) {
+    fetch(`/fields/${shape}.json`, { signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.json() as Promise<Geometry>;
+      })
+      .then((data) => {
+        if (signal.aborted) return;
+        geometries.set(shape, data);
+        geometry = data;
+        draw();
+        schedule();
+      })
+      .catch(() => {
+        if (!signal.aborted) field.hidden = true;
+      });
+  }
+});

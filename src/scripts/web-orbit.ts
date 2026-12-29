@@ -1,28 +1,7 @@
-import brandMark from '../assets/brand/personal-mark.svg?raw';
+import { onPage } from './on-page';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const ns = 'http://www.w3.org/2000/svg';
-const source = new DOMParser().parseFromString(brandMark, 'image/svg+xml');
-const [left, top, width, height] = source.documentElement
-  .getAttribute('viewBox')!
-  .split(/\s+/)
-  .map(Number);
-const samples = 80;
-// Sample each contour of the supplied brand asset, rather than approximating it.
-const contours = Array.from(source.querySelectorAll('path')).flatMap((path) =>
-  (path.getAttribute('d')!.match(/[Mm][^Mm]*/g) ?? []).map((contour) => {
-    const trace = document.createElementNS(ns, 'path');
-    trace.setAttribute('d', `${contour} Z`);
-    const length = trace.getTotalLength();
-    return Array.from({ length: samples }, (_, i) => {
-      const point = trace.getPointAtLength((i * length) / samples);
-      return {
-        x: ((point.x - left) / width) * 100,
-        y: ((point.y - top) / height) * 100,
-      };
-    });
-  }),
-);
 const palette = [
   '#e4bc78',
   '#91dfbb',
@@ -36,8 +15,9 @@ const smooth = (value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-document.querySelectorAll<HTMLElement>('.art-web').forEach((art) => {
+onPage('.art-web', (art, signal) => {
   const orbit = art.querySelector<HTMLElement>('.tiny-orbit')!;
+  const contours: [number, number][][] = JSON.parse(orbit.dataset.contours!);
   const morph = orbit.querySelector<SVGGElement>('.orbit-morph')!;
   const mark = orbit.querySelector<SVGGElement>('.orbit-brand')!;
   const paths = contours.map(() => {
@@ -96,13 +76,13 @@ document.querySelectorAll<HTMLElement>('.art-web').forEach((art) => {
         const angle = spin + ((index % 3) * Math.PI) / 3;
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
-        const points = contours[index].map((point, i) => {
-          const phase = (i / samples) * Math.PI * 2;
+        const points = contours[index].map(([targetX, targetY], i) => {
+          const phase = (i / contours[index].length) * Math.PI * 2;
           const x = Math.cos(phase) * 44;
           const y = Math.sin(phase) * (20 + 5 * Math.sin(spin));
           const fromX = 50 + x * cos - y * sin;
           const fromY = 50 + x * sin + y * cos;
-          return `${fromX + (point.x - fromX) * blend},${fromY + (point.y - fromY) * blend}`;
+          return `${fromX + (targetX - fromX) * blend},${fromY + (targetY - fromY) * blend}`;
         });
         path.setAttribute('d', `M ${points.join(' L ')} Z`);
         path.style.opacity = String(0.3 + 0.7 * blend);
@@ -137,10 +117,11 @@ document.querySelectorAll<HTMLElement>('.art-web').forEach((art) => {
       start();
     }
   }
-  new IntersectionObserver(([entry]) => {
+  const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     updatePlayback();
-  }).observe(art);
+  });
+  visibility.observe(art);
   hoverTarget.addEventListener('pointerenter', () => {
     hovered = true;
     updatePlayback();
@@ -158,6 +139,10 @@ document.querySelectorAll<HTMLElement>('.art-web').forEach((art) => {
     focused = false;
     updatePlayback();
   });
-  reducedMotion.addEventListener('change', updatePlayback);
-  document.addEventListener('visibilitychange', updatePlayback);
+  reducedMotion.addEventListener('change', updatePlayback, { signal });
+  document.addEventListener('visibilitychange', updatePlayback, { signal });
+  signal.addEventListener('abort', () => {
+    visibility.disconnect();
+    reset();
+  });
 });

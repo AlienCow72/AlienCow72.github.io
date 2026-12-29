@@ -78,7 +78,8 @@ const captures = [
   </dialog>
 </div>
 <script>
-  document.querySelectorAll<HTMLElement>('[data-screens]').forEach((view) => {
+  import { onPage } from '../scripts/on-page';
+  onPage('[data-screens]', (view) => {
     const zoom = view.querySelector<HTMLButtonElement>('.zoom')!;
     const flow = view.querySelector<HTMLElement>('.flow-preview')!;
     const images = view.querySelectorAll<HTMLImageElement>('.zoom img');

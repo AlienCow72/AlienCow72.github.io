@@ -1,8 +1,8 @@
-export {};
+import { onPage } from './on-page';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-document.querySelectorAll<HTMLElement>('.art-resume').forEach((art) => {
+onPage('.art-resume', (art, signal) => {
   const selections = art.querySelectorAll<SVGRectElement>('.resume-selection');
   const packets = art.querySelectorAll<SVGRectElement>('.resume-data-packet');
   const sections = art.querySelectorAll<SVGGElement>('.resume-result-section');
@@ -107,10 +107,11 @@ document.querySelectorAll<HTMLElement>('.art-resume').forEach((art) => {
     }
   }
 
-  new IntersectionObserver(([entry]) => {
+  const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     updatePlayback();
-  }).observe(art);
+  });
+  visibility.observe(art);
   hoverTarget.addEventListener('pointerenter', () => {
     hovered = true;
     updatePlayback();
@@ -128,6 +129,10 @@ document.querySelectorAll<HTMLElement>('.art-resume').forEach((art) => {
     focused = false;
     updatePlayback();
   });
-  reducedMotion.addEventListener('change', updatePlayback);
-  document.addEventListener('visibilitychange', updatePlayback);
+  reducedMotion.addEventListener('change', updatePlayback, { signal });
+  document.addEventListener('visibilitychange', updatePlayback, { signal });
+  signal.addEventListener('abort', () => {
+    visibility.disconnect();
+    reset();
+  });
 });
