@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "resume:review": "node scripts/resume-review.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

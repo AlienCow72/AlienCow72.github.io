@@ -1,0 +1,523 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../../src/assets/kyle-anderson.jpg';
+import Layout from '../../../src/layouts/Layout.astro';
+import Icon from '../../../src/components/Icon.astro';
+import { site } from '../../../src/data/site';
+import {
+  email,
+  summary,
+  jobs,
+  schools,
+  skills,
+  layouts,
+  type ResumeLayout,
+} from '../data/resume';
+
+interface Props {
+  variant: ResumeLayout;
+  review?: boolean;
+}
+const { variant, review } = Astro.props;
+const compact = variant === 'index';
+---
+
+<Layout
+  title={review ? 'Résumé · ' + layouts[variant] : 'Résumé'}
+  description={summary}
+>
+  {review && (
+    <nav class="measure choices" aria-label="Résumé layouts">
+      {Object.entries(layouts).map(([slug, name], i) => (
+        <a
+          href={`/prototype/resume/${slug}/`}
+          aria-current={slug === variant ? 'page' : undefined}
+        >
+          <span>{String(i + 1).padStart(2, '0')}</span> {name}
+        </a>
+      ))}
+    </nav>
+  )}
+  <div class:list={['measure', 'cv', variant]}>
+    <header class="intro">
+      {variant === 'portrait' && (
+        <Image src={portrait} width={230} alt="" class="portrait-photo" />
+      )}
+      <div class="name">
+        <div class="label">Résumé &nbsp; / &nbsp; Menomonee Falls, WI</div>
+        <h1>
+          Kyle M. <em>Anderson</em>
+        </h1>
+        <p class="role">Development manager &amp; backend developer</p>
+      </div>
+      <p class="summary">{summary}</p>
+      <div class="links">
+        <a class="action" href="/KyleAnderson-Resume.pdf" download>
+          <Icon name="download" size={17} /> Download PDF
+        </a>
+        <a href={`mailto:${email}`}>
+          <Icon name="mail" size={17} /> Email
+        </a>
+        <a href={site.github}>
+          GitHub <Icon name="northeast" size={15} />
+        </a>
+        <a href={site.linkedin}>
+          LinkedIn <Icon name="northeast" size={15} />
+        </a>
+      </div>
+    </header>
+    {variant === 'highlights' && (
+      <section class="wins" aria-label="Selected work">
+        {[
+          [
+            'Platform',
+            'Led the transition to version 2 of DSTax’s tax integration platform.',
+          ],
+          [
+            'Infrastructure',
+            'Moved production services from DigitalOcean to AWS.',
+          ],
+          [
+            'Data analysis',
+            'Uncovered over $10 million in asset value at Joy Global.',
+          ],
+        ].map(([title, copy]) => (
+          <div>
+            <h2>{title}</h2>
+            <p>{copy}</p>
+          </div>
+        ))}
+      </section>
+    )}
+    {variant === 'chapters' && (
+      <nav class="contents" aria-label="Résumé sections">
+        {['Experience', 'Skills', 'Education'].map((name, i) => (
+          <a href={'#' + name.toLowerCase()}>
+            0{i + 1} &nbsp; {name} ↓
+          </a>
+        ))}
+      </nav>
+    )}
+    <section id="experience">
+      <h2>Experience</h2>
+      <div class="jobs">
+        {jobs.map((job, i) => (
+          <article>
+            <div class="when">
+              {job.dates}
+              <small>{job.location}</small>
+            </div>
+            <div>
+              <h3>{job.title}</h3>
+              <p class="company">{job.company}</p>
+              {compact ? (
+                <details open={i === 0}>
+                  <summary>Responsibilities</summary>
+                  <ul>
+                    {job.points.map((point) => (
+                      <li>{point}</li>
+                    ))}
+                  </ul>
+                </details>
+              ) : (
+                <ul>
+                  {job.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section id="skills">
+      <h2>Skills</h2>
+      <div class="groups">
+        {Object.entries(skills).map(([group, items]) => (
+          <div>
+            <h3>{group}</h3>
+            <ul>
+              {items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section id="education">
+      <h2>Education</h2>
+      <div class="schools">
+        {schools.map(([school, program, dates]) => (
+          <div>
+            <div class="when">{dates}</div>
+            <h3>{school}</h3>
+            <p>{program}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+<style>
+  :global(.site:has(.cv) [data-field='terrain'] canvas) {
+    opacity: 0.12;
+  }
+  .choices,
+  .links,
+  .links a,
+  .contents,
+  #skills ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .choices {
+    margin-top: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    justify-content: center;
+  }
+  .choices a {
+    padding: 6px 10px;
+    font-size: 0.87rem;
+    border-radius: 24px;
+  }
+  .choices span,
+  .when,
+  .label {
+    font: 0.82rem/1.6 var(--mono);
+    color: var(--gold);
+  }
+  .choices a:hover,
+  .choices [aria-current] {
+    background: var(--raised);
+    box-shadow: var(--pill-rim);
+  }
+  .cv {
+    display: grid;
+    gap: clamp(36px, 5vw, 68px);
+    padding-block: clamp(40px, 5vw, 74px);
+    color: var(--muted);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+  .label {
+    text-transform: uppercase;
+    letter-spacing: 0.075em;
+    margin-bottom: 20px;
+  }
+  h1,
+  h2,
+  h3,
+  .links,
+  .role {
+    color: var(--text);
+  }
+  h1 {
+    font-size: clamp(2.7rem, 6vw, 5.5rem);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .role {
+    font-size: clamp(1.1rem, 2vw, 1.45rem);
+    line-height: 1.35;
+  }
+  .summary {
+    max-width: 68ch;
+    font-size: 1.075rem;
+  }
+  .links,
+  .contents {
+    gap: 16px 24px;
+  }
+  .links a {
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+  .links a:not(.action):hover,
+  .contents a,
+  summary,
+  .company {
+    color: var(--gold);
+  }
+  section {
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
+  h2 {
+    font-size: clamp(2rem, 3vw, 2.8rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+  }
+  h3 {
+    font-size: 1.12rem;
+    line-height: 1.35;
+    font-weight: 550;
+  }
+  article h3 {
+    font: 450 clamp(1.65rem, 2.55vw, 2.2rem)/1.15 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  article {
+    display: grid;
+    gap: 12px;
+  }
+  article + article {
+    border-top: 1px solid var(--line);
+    margin-top: 32px;
+    padding-top: 32px;
+  }
+  small {
+    display: block;
+    color: var(--muted);
+    font: 0.92rem/1.6 var(--sans);
+  }
+  article ul {
+    padding-left: 1.2em;
+    margin: 14px 0 0;
+    max-width: 74ch;
+  }
+  article li {
+    padding-left: 5px;
+    margin-top: 9px;
+  }
+  li::marker {
+    color: var(--gold);
+  }
+  .groups,
+  .schools,
+  .wins {
+    display: grid;
+    gap: 28px;
+  }
+  #skills ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+  #skills li {
+    font-size: 0.9rem;
+    padding: 3px 11px;
+    background: var(--pill-fill);
+    border-radius: 20px;
+  }
+  .schools h3 {
+    margin: 7px 0;
+  }
+  .portrait-photo {
+    width: clamp(130px, 16vw, 200px);
+    height: auto;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 5px var(--bg),
+      0 0 0 6px var(--gold);
+  }
+  .portrait .intro {
+    text-align: center;
+    justify-items: center;
+  }
+  .portrait .links {
+    justify-content: center;
+  }
+  .timeline article {
+    position: relative;
+    padding: 0 0 40px 28px;
+    margin: 0;
+    border: 0;
+    border-left: 1px solid var(--line);
+  }
+  .timeline article::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 5px var(--bg);
+  }
+  .timeline article:last-child {
+    border-color: transparent;
+    padding-bottom: 0;
+  }
+  .wins div,
+  .panels article,
+  .panels .schools > div,
+  .toolkit .groups > div,
+  .dossier .intro {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(20px, 2.4vw, 36px);
+  }
+  .wins h2 {
+    font-size: 1.65rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .toolkit #skills {
+    grid-row: 2;
+  }
+  .ledger .groups > div,
+  .ledger .schools > div {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+  }
+  .ledger #skills li {
+    background: none;
+    padding: 0;
+  }
+  .ledger #skills li:not(:last-child)::after {
+    content: ' /';
+    color: var(--gold);
+  }
+  .chapters {
+    counter-reset: chapter;
+  }
+  .chapters h2::before {
+    counter-increment: chapter;
+    content: '0' counter(chapter);
+    display: block;
+    color: var(--gold);
+    font: italic 2rem var(--serif);
+    margin-bottom: 12px;
+  }
+  .index {
+    max-width: 850px;
+    gap: 34px;
+  }
+  summary {
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--gold);
+  }
+  @media (min-width: 800px) {
+    .groups,
+    .wins {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .schools {
+      grid-template-columns: 1fr 1fr;
+    }
+    article,
+    .ledger .groups > div,
+    .ledger .schools > div {
+      display: grid;
+      grid-template-columns: minmax(190px, 25%) 1fr;
+      gap: 24px;
+    }
+    .ledger .schools > div {
+      grid-template-columns: 20% 32% 1fr;
+    }
+    .ledger .groups,
+    .ledger .schools {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .ledger #skills ul,
+    .ledger .schools h3 {
+      margin: 0;
+    }
+    .editorial,
+    .timeline,
+    .portrait {
+      grid-template-columns: minmax(0, 2.15fr) minmax(250px, 1fr);
+      grid-template-rows: auto auto 1fr;
+    }
+    :is(.editorial, .timeline, .portrait) .intro {
+      grid-column: 1/-1;
+    }
+    :is(.editorial, .timeline, .portrait) #experience {
+      grid-row: 2/4;
+    }
+    :is(.editorial, .timeline, .portrait, .dossier, .chapters)
+      :is(.groups, .schools, article) {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    :is(.editorial, .timeline, .portrait, .dossier, .chapters) small {
+      display: inline;
+      margin-left: 16px;
+    }
+    .timeline {
+      grid-template-columns: minmax(250px, 1fr) minmax(0, 2.15fr);
+    }
+    .timeline #experience {
+      grid-column: 2;
+    }
+    .dossier {
+      grid-template-columns: minmax(290px, 34%) 1fr;
+    }
+    .dossier .intro {
+      grid-row: 1/4;
+      position: sticky;
+      top: calc(var(--header-height) + 20px);
+      align-self: start;
+    }
+    .dossier h1 {
+      font-size: clamp(2.85rem, 4.5vw, 4rem);
+    }
+    .chapters section {
+      display: grid;
+      grid-template-columns: 28% 1fr;
+    }
+    .chapters h2 {
+      position: sticky;
+      top: calc(var(--header-height) + 24px);
+      align-self: start;
+    }
+    .panels .jobs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .panels article {
+      grid-template-columns: 1fr;
+      align-content: start;
+      margin: 0;
+    }
+    .panels article:first-child {
+      grid-column: 1/-1;
+      grid-template-columns: 25% 1fr;
+    }
+    .toolkit .groups {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+    .toolkit .groups > div {
+      grid-column: span 2;
+    }
+    .toolkit .groups > div:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+  @media (min-width: 1000px) {
+    :is(.editorial, .ledger, .highlights) .intro {
+      grid-template-columns: 1.35fr 1fr;
+      align-items: center;
+      gap: 28px 5%;
+    }
+    :is(.editorial, .ledger, .highlights) h1 {
+      font-size: clamp(3.25rem, 5.15vw, 4.45rem);
+    }
+    :is(.editorial, .ledger, .highlights) .links {
+      grid-column: 1/-1;
+    }
+  }
+  @media (max-height: 780px) {
+    .dossier .intro {
+      position: static;
+    }
+  }
+</style>

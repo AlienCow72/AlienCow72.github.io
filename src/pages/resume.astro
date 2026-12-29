@@ -1,0 +1,252 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { email, summary, jobs, schools, skills } from '../data/resume';
+---
+
+<Layout title="Résumé" description={summary}>
+  <div class="measure cv timeline">
+    <header class="intro">
+      <div class="name">
+        <div class="label">Résumé &nbsp; / &nbsp; Menomonee Falls, WI</div>
+        <h1>
+          Kyle M. <em>Anderson</em>
+        </h1>
+        <p class="role">Development manager &amp; backend developer</p>
+      </div>
+      <p class="summary">{summary}</p>
+      <div class="links">
+        <a class="action" href="/KyleAnderson-Resume.pdf" download>
+          <Icon name="download" size={17} /> Download PDF
+        </a>
+        <a href={`mailto:${email}`}>
+          <Icon name="mail" size={17} /> Email
+        </a>
+        <a href={site.github}>
+          GitHub <Icon name="northeast" size={15} />
+        </a>
+        <a href={site.linkedin}>
+          LinkedIn <Icon name="northeast" size={15} />
+        </a>
+      </div>
+    </header>
+    <section id="experience">
+      <h2>Experience</h2>
+      <div class="jobs">
+        {jobs.map((job) => (
+          <article>
+            <div class="when">
+              {job.dates}
+              <small>{job.location}</small>
+            </div>
+            <div>
+              <h3>{job.title}</h3>
+              <p class="company">{job.company}</p>
+              <ul>
+                {job.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section id="skills">
+      <h2>Skills</h2>
+      <div class="groups">
+        {Object.entries(skills).map(([group, items]) => (
+          <div>
+            <h3>{group}</h3>
+            <ul>
+              {items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section id="education">
+      <h2>Education</h2>
+      <div class="schools">
+        {schools.map(([school, program, dates]) => (
+          <div>
+            <div class="when">{dates}</div>
+            <h3>{school}</h3>
+            <p>{program}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+<style>
+  :global(.site:has(.cv) [data-field='terrain'] canvas) {
+    opacity: 0.12;
+  }
+  .links,
+  .links a,
+  #skills ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .when,
+  .label {
+    font: 0.82rem/1.6 var(--mono);
+    color: var(--gold);
+  }
+  .cv {
+    display: grid;
+    gap: clamp(36px, 5vw, 68px);
+    padding-block: clamp(40px, 5vw, 74px);
+    color: var(--muted);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+  .label {
+    text-transform: uppercase;
+    letter-spacing: 0.075em;
+    margin-bottom: 20px;
+  }
+  h1,
+  h2,
+  h3,
+  .links,
+  .role {
+    color: var(--text);
+  }
+  h1 {
+    font-size: clamp(2.7rem, 6vw, 5.5rem);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .role {
+    font-size: clamp(1.1rem, 2vw, 1.45rem);
+    line-height: 1.35;
+  }
+  .summary {
+    max-width: 68ch;
+    font-size: 1.075rem;
+  }
+  .links {
+    gap: 16px 24px;
+  }
+  .links a {
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+  .links a:not(.action):hover,
+  .company {
+    color: var(--gold);
+  }
+  section {
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
+  h2 {
+    font-size: clamp(2rem, 3vw, 2.8rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+  }
+  h3 {
+    font-size: 1.12rem;
+    line-height: 1.35;
+    font-weight: 550;
+  }
+  article h3 {
+    font: 450 clamp(1.65rem, 2.55vw, 2.2rem)/1.15 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  article {
+    display: grid;
+    gap: 12px;
+  }
+  small {
+    display: block;
+    color: var(--muted);
+    font: 0.92rem/1.6 var(--sans);
+  }
+  article ul {
+    padding-left: 1.2em;
+    margin: 14px 0 0;
+    max-width: 74ch;
+  }
+  article li {
+    padding-left: 5px;
+    margin-top: 9px;
+  }
+  li::marker {
+    color: var(--gold);
+  }
+  .groups,
+  .schools {
+    display: grid;
+    gap: 28px;
+  }
+  #skills ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+  #skills li {
+    font-size: 0.9rem;
+    padding: 3px 11px;
+    background: var(--pill-fill);
+    border-radius: 20px;
+  }
+  .schools h3 {
+    margin: 7px 0;
+  }
+  .timeline article {
+    position: relative;
+    padding: 0 0 40px 28px;
+    margin: 0;
+    border: 0;
+    border-left: 1px solid var(--line);
+  }
+  .timeline article::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 5px var(--bg);
+  }
+  .timeline article:last-child {
+    border-color: transparent;
+    padding-bottom: 0;
+  }
+
+  @media (min-width: 800px) {
+    .timeline {
+      grid-template-columns: minmax(250px, 1fr) minmax(0, 2.15fr);
+      grid-template-rows: auto auto 1fr;
+    }
+    .timeline .intro {
+      grid-column: 1/-1;
+    }
+    .timeline #experience {
+      grid-area: 2/2/4/3;
+    }
+    .timeline :is(.groups, .schools, article) {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .timeline small {
+      display: inline;
+      margin-left: 16px;
+    }
+  }
+</style>

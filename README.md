@@ -118,7 +118,7 @@ No GitHub API calls, runtime tokens, database, analytics, or external font reque
 
 ## Personal brand mark
 
-`src/assets/brand/personal-mark.svg` is a true vector trace of the supplied transparent image. The original is retained alongside it as `personal-mark-source.png`. It has a transparent background, a padded viewBox, and uses `currentColor` for its default solid fill.
+`src/assets/brand/personal-mark.svg` is a true vector trace of the supplied transparent image. The original is stored in `archive/src/assets/brand/personal-mark-source.png`. It has a transparent background, a padded viewBox, and uses `currentColor` for its default solid fill.
 
 Use `src/components/BrandMark.astro` for inline, configurable rendering:
 

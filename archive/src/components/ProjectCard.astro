@@ -1,9 +1,9 @@
 ---
-import ProjectArt from './ProjectArt.astro';
-import Icon from './Icon.astro';
-import LiquidGlass from './LiquidGlass.astro';
+import ProjectArt from '../../../src/components/ProjectArt.astro';
+import Icon from '../../../src/components/Icon.astro';
+import LiquidGlass from '../../../src/components/LiquidGlass.astro';
 import type { ComponentProps } from 'astro/types';
-import { projects } from '../data/site';
+import { projects } from '../../../src/data/site';
 interface Props {
   project: (typeof projects)[number];
   gradient?: ComponentProps<typeof LiquidGlass>['gradient'];

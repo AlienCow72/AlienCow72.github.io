@@ -23,8 +23,9 @@ const links = [
   ['/consulting/', 'Consulting', 'mark'],
   ['/about/', 'About', 'terrain'],
 ] as const;
+const section = path.startsWith('/resume/') ? '/about/' : path;
 const [activeHref, , background] =
-  links.find(([href]) => href !== '/' && path.startsWith(href)) ?? links[0];
+  links.find(([href]) => href !== '/' && section.startsWith(href)) ?? links[0];
 ---
 
 <!doctype html>
@@ -36,7 +37,6 @@ const [activeHref, , background] =
     <meta name="color-scheme" content="dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#20201f" />
-    {path.startsWith('/prototype/') && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <title>{pageTitle}</title>
     <link rel="canonical" href={new URL(path, Astro.site)} />

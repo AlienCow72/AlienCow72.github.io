@@ -1,7 +1,7 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+import Layout from '../../../../src/layouts/Layout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import { projects } from '../../data/site';
+import { projects } from '../../../../src/data/site';
 
 const examples = projects.filter(({ slug }) =>
   ['dstax-connect', 'connected-asset-data'].includes(slug),

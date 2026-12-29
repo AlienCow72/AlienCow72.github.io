@@ -8,3 +8,4 @@ dist/
 !.env.example
 .playwright-cli/
 .taste-skill/
+/archive/resume-review/

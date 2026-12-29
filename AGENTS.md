@@ -12,7 +12,7 @@ Kyle Anderson’s personal website, built with Astro and TypeScript. Static outp
 - `src/layouts/Layout.astro`: shared navigation, metadata, fonts, and footer.
 - `src/components/`: reusable presentation and the interactive signal field.
 - `src/styles/global.css`: responsive styles and design tokens.
-- `src/scripts/signal.ts`: dependency-free Canvas animation.
+- `src/scripts/background-field.ts`: dependency-free Canvas animation.
 
 Keep professional claims grounded in the owner’s supplied material. Do not invent clients, testimonials, metrics, or business credentials. Sample blog articles must stay visibly labeled until replaced or approved. `draft: true` excludes a post from all generated routes and the feed; `sample: true` labels it on-site and excludes it from RSS.
 

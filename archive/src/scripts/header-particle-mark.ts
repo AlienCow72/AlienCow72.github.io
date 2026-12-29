@@ -1,4 +1,4 @@
-import brandMark from '../assets/brand/personal-mark.svg?raw';
+import brandMark from '../../../src/assets/brand/personal-mark.svg?raw';
 
 type Particle = { x: number; y: number; z: number };
 
