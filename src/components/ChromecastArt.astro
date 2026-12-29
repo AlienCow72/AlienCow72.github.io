@@ -31,13 +31,13 @@
 </div>
 
 <script>
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => {
-      target.toggleAttribute('data-visible', isIntersecting);
+  import { onPage } from '../scripts/on-page';
+  onPage('.handoff-stage', (stage, signal) => {
+    const observer = new IntersectionObserver(([entry]) => {
+      stage.toggleAttribute('data-visible', entry.isIntersecting);
     });
-  });
-  document.querySelectorAll('.handoff-stage').forEach((stage) => {
     observer.observe(stage);
+    signal.addEventListener('abort', () => observer.disconnect());
   });
 </script>
 

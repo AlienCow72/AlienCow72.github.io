@@ -3,6 +3,7 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import { site } from '../data/site';
 import Icon from '../components/Icon.astro';
 import BrandMark from '../components/BrandMark.astro';
@@ -80,6 +81,7 @@ const [activeHref, , background] =
       property="og:image"
       content={new URL('/social-card.png', Astro.site)}
     />
+    <ClientRouter fallback="swap" />
   </head>
   <body class="site">
     <a href="#main" class="skip-link">
@@ -92,7 +94,7 @@ const [activeHref, , background] =
       <span style="--blur: 18px; --start: 15%; --end: 54%"></span>
       <span style="--blur: 30px; --start: 0%; --end: 35%"></span>
     </div>
-    <header class="mast">
+    <header class="mast" transition:persist="mast">
       <div class="mast-inner measure">
         <a href="/" class="identity" aria-label="Kyle Anderson home">
           <BrandMark size={36} />
@@ -116,6 +118,9 @@ const [activeHref, , background] =
         </a>
       </div>
     </header>
+    <script>
+      import '../scripts/navigation';
+    </script>
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -131,7 +136,7 @@ const [activeHref, , background] =
         <a href={site.linkedin}>
           LinkedIn <Icon name="northeast" size={14} />
         </a>
-        <a href="/rss.xml">
+        <a href="/rss.xml" data-astro-reload>
           RSS <Icon name="rss" size={14} />
         </a>
       </div>

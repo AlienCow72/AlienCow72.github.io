@@ -1,4 +1,5 @@
 ---
+import { orbitContours } from '../lib/signal-shapes';
 import DstaxMark from './DstaxMark.astro';
 import BrandMark from './BrandMark.astro';
 import ChromecastArt from './ChromecastArt.astro';
@@ -233,7 +234,10 @@ const barHeights = [
             <br />
             <em>curious.</em>
           </span>
-          <span class="tiny-orbit">
+          <span
+            class="tiny-orbit"
+            data-contours={JSON.stringify(orbitContours())}
+          >
             <svg class="orbit-art" viewBox="0 0 100 100" fill="none">
               <g class="orbit-rest" stroke="currentColor">
                 <ellipse cx="50" cy="50" rx="44" ry="20" />

@@ -1,3 +1,5 @@
+import { onPage } from './on-page';
+
 const paperSize = 24;
 const paperScale = 2;
 const tileSize = paperSize * paperScale;
@@ -18,20 +20,6 @@ interface GlassSurface {
   strips: RimStrip[];
   lastRect?: DOMRect;
 }
-
-const surfaces = Array.from(
-  document.querySelectorAll<HTMLCanvasElement>('[data-glass-rim]'),
-).flatMap((canvas): GlassSurface[] => {
-  const context = canvas.getContext('2d');
-  const panel = canvas.parentElement;
-  if (!context || !panel) return [];
-  const style = getComputedStyle(panel);
-  const radius = parseFloat(style.borderTopLeftRadius);
-  const cornerShape = style.getPropertyValue('corner-top-left-shape');
-  const squircle =
-    cornerShape === 'squircle' || cornerShape === 'superellipse(2)';
-  return [{ canvas, context, radius, squircle, strips: [] }];
-});
 
 function prepareRim(surface: GlassSurface, width: number, height: number) {
   surface.canvas.width = width;
@@ -128,86 +116,110 @@ function paintRim(
   }
 }
 
-const dotPaper = new Image();
-dotPaper.addEventListener(
-  'load',
-  () => {
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = tileSize;
-    const context = tile.getContext('2d');
-    if (!context || !surfaces.length) return;
+onPage('body', (body, signal) => {
+  const surfaces = Array.from(
+    body.querySelectorAll<HTMLCanvasElement>('[data-glass-rim]'),
+  ).flatMap((canvas): GlassSurface[] => {
+    const context = canvas.getContext('2d');
+    const panel = canvas.parentElement;
+    if (!context || !panel) return [];
+    const style = getComputedStyle(panel);
+    const radius = parseFloat(style.borderTopLeftRadius);
+    const cornerShape = style.getPropertyValue('corner-top-left-shape');
+    const squircle =
+      cornerShape === 'squircle' || cornerShape === 'superellipse(2)';
+    return [{ canvas, context, radius, squircle, strips: [] }];
+  });
 
-    context.fillStyle = getComputedStyle(document.documentElement)
-      .getPropertyValue('--bg')
-      .trim();
-    context.fillRect(0, 0, tileSize, tileSize);
-    context.drawImage(dotPaper, 0, 0, tileSize, tileSize);
-    const paper = context.getImageData(0, 0, tileSize, tileSize).data;
+  if (!surfaces.length) return;
+  const dotPaper = new Image();
+  dotPaper.addEventListener(
+    'load',
+    () => {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = tileSize;
+      const context = tile.getContext('2d');
+      if (!context) return;
 
-    let frame = 0;
-    const moving = new Set<HTMLElement>();
-    const scheduleDraw = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const bounds = surfaces.map(({ canvas }) =>
-          canvas.getBoundingClientRect(),
-        );
-        surfaces.forEach((surface, index) => {
-          const rect = bounds[index];
-          if (
-            !rect.width ||
-            !rect.height ||
-            rect.bottom < 0 ||
-            rect.top > innerHeight
-          )
-            return;
-          const last = surface.lastRect;
-          if (
-            last?.x === rect.x &&
-            last.y === rect.y &&
-            last.width === rect.width &&
-            last.height === rect.height
-          )
-            return;
-          const width = Math.ceil(rect.width);
-          const height = Math.ceil(rect.height);
-          if (
-            surface.canvas.width !== width ||
-            surface.canvas.height !== height ||
-            !surface.strips.length
-          ) {
-            prepareRim(surface, width, height);
-          }
-          paintRim(surface, rect, paper);
-          surface.lastRect = rect;
+      context.fillStyle = getComputedStyle(document.documentElement)
+        .getPropertyValue('--bg')
+        .trim();
+      context.fillRect(0, 0, tileSize, tileSize);
+      context.drawImage(dotPaper, 0, 0, tileSize, tileSize);
+      const paper = context.getImageData(0, 0, tileSize, tileSize).data;
+
+      let frame = 0;
+      const moving = new Set<HTMLElement>();
+      const scheduleDraw = () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const bounds = surfaces.map(({ canvas }) =>
+            canvas.getBoundingClientRect(),
+          );
+          surfaces.forEach((surface, index) => {
+            const rect = bounds[index];
+            if (
+              !rect.width ||
+              !rect.height ||
+              rect.bottom < 0 ||
+              rect.top > innerHeight
+            )
+              return;
+            const last = surface.lastRect;
+            if (
+              last?.x === rect.x &&
+              last.y === rect.y &&
+              last.width === rect.width &&
+              last.height === rect.height
+            )
+              return;
+            const width = Math.ceil(rect.width);
+            const height = Math.ceil(rect.height);
+            if (
+              surface.canvas.width !== width ||
+              surface.canvas.height !== height ||
+              !surface.strips.length
+            ) {
+              prepareRim(surface, width, height);
+            }
+            paintRim(surface, rect, paper);
+            surface.lastRect = rect;
+          });
+          if (moving.size) scheduleDraw();
         });
-        if (moving.size) scheduleDraw();
+      };
+
+      function trackMovement(event: TransitionEvent) {
+        const panel = event.target;
+        if (
+          event.propertyName !== 'transform' ||
+          !(panel instanceof HTMLElement) ||
+          !panel.classList.contains('liquid-glass')
+        )
+          return;
+        if (event.type === 'transitionrun') moving.add(panel);
+        else moving.delete(panel);
+        scheduleDraw();
+      }
+
+      document.addEventListener('transitionrun', trackMovement, { signal });
+      document.addEventListener('transitionend', trackMovement, { signal });
+      document.addEventListener('transitioncancel', trackMovement, { signal });
+      const observer = new ResizeObserver(scheduleDraw);
+      surfaces.forEach(({ canvas }) => observer.observe(canvas));
+      window.addEventListener('resize', scheduleDraw, { signal });
+      window.addEventListener('scroll', scheduleDraw, {
+        passive: true,
+        signal,
       });
-    };
-
-    function trackMovement(event: TransitionEvent) {
-      const panel = event.target;
-      if (
-        event.propertyName !== 'transform' ||
-        !(panel instanceof HTMLElement) ||
-        !panel.classList.contains('liquid-glass')
-      )
-        return;
-      if (event.type === 'transitionrun') moving.add(panel);
-      else moving.delete(panel);
+      signal.addEventListener('abort', () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+      });
       scheduleDraw();
-    }
-
-    document.addEventListener('transitionrun', trackMovement);
-    document.addEventListener('transitionend', trackMovement);
-    document.addEventListener('transitioncancel', trackMovement);
-    const observer = new ResizeObserver(scheduleDraw);
-    surfaces.forEach(({ canvas }) => observer.observe(canvas));
-    window.addEventListener('resize', scheduleDraw);
-    window.addEventListener('scroll', scheduleDraw, { passive: true });
-    scheduleDraw();
-  },
-  { once: true },
-);
-dotPaper.src = '/engineering-paper.svg';
+    },
+    { once: true, signal },
+  );
+  dotPaper.src = '/engineering-paper.svg';
+});

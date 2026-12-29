@@ -1,7 +1,8 @@
+import { svgPathProperties } from 'svg-path-properties';
 import brandMark from '../assets/brand/personal-mark.svg?raw';
 
-export type Particle = { x: number; y: number; z: number; glow?: number };
-export type Sculpture = { points: Particle[]; contours: Particle[][] };
+type Particle = { x: number; y: number; z: number; glow?: number };
+type Sculpture = { points: Particle[] };
 
 // Original vector geometry for the familiar code glyph, with rounded ends.
 const codeSymbol = `<svg viewBox="0 0 240 240"><path d="
@@ -9,51 +10,79 @@ M 65 66 Q 72 61 77 69 Q 82 77 74 82 L 29 120 L 74 158 Q 82 163 77 171 Q 72 179 6
 M 175 66 Q 168 61 163 69 Q 158 77 166 82 L 211 120 L 166 158 Q 158 163 163 171 Q 168 179 175 174 L 230 129 Q 240 120 230 111 Z
 M 135 28 Q 137 18 147 21 Q 157 24 154 34 L 105 212 Q 102 222 92 219 Q 82 216 85 206 Z"/></svg>`;
 
-function extrude(source: string): Sculpture {
-  const svg = new DOMParser().parseFromString(source, 'image/svg+xml');
-  const [left, top, width, height] = svg.documentElement
-    .getAttribute('viewBox')!
+// Both source glyphs use a single path with closed, absolute M contours.
+function outlines(source: string) {
+  const [left, top, width, height] = source
+    .match(/viewBox="([^"]+)"/)![1]
     .split(/\s+/)
     .map(Number);
+  const data = source.match(/<path d="([^"]+)"/)![1];
+  const paths = data
+    .split(/(?=M)/)
+    .filter((part) => part.trim())
+    .map((part) => new svgPathProperties(part.trim() + ' Z'));
+  return { left, top, width, height, paths };
+}
+
+function sample(path: InstanceType<typeof svgPathProperties>, count: number) {
+  const length = path.getTotalLength();
+  return Array.from({ length: count }, (_, i) =>
+    path.getPointAtLength((i * length) / count),
+  );
+}
+
+export function orbitContours() {
+  const { left, top, width, height, paths } = outlines(brandMark);
+  return paths.map((path) =>
+    sample(path, 80).map(({ x, y }) => [
+      Number((((x - left) / width) * 100).toFixed(2)),
+      Number((((y - top) / height) * 100).toFixed(2)),
+    ]),
+  );
+}
+
+function extrude(source: string): Sculpture {
+  const { left, top, width, height, paths } = outlines(source);
   const scale = Math.max(width, height) / 2;
-  const result: Sculpture = { points: [], contours: [] };
-  const sample = document.createElement('canvas').getContext('2d')!;
+  const points: Particle[] = [];
   const point = (x: number, y: number, z: number): Particle => ({
     x: (x - left - width / 2) / scale,
     y: (y - top - height / 2) / scale,
     z,
   });
-  for (const path of svg.querySelectorAll('path')) {
-    const data = path.getAttribute('d')!;
-    const silhouette = new Path2D(data);
-    for (let y = top; y <= top + height; y += 3) {
-      for (let x = left; x <= left + width; x += 3) {
-        if (sample.isPointInPath(silhouette, x, y, 'evenodd'))
-          result.points.push(point(x, y, -0.13), point(x, y, 0.13));
+
+  // Intersect the contours with each sample row. Alternating crossings give
+  // the same even-odd fill as the original canvas, including the mark's holes.
+  const rows = Array.from(
+    { length: Math.floor(height / 3) + 1 },
+    () => [] as number[],
+  );
+  for (const path of paths) {
+    const count = Math.ceil(path.getTotalLength() / 2.5);
+    const outline = sample(path, count * 4);
+    outline.forEach((a, i) => {
+      const b = outline[(i + 1) % outline.length];
+      if (i % 8 === 0) {
+        for (let layer = -2; layer <= 2; layer++)
+          points.push(point(a.x, a.y, layer * 0.065));
       }
-    }
-    for (const contour of data.match(/[Mm][^Mm]*/g) ?? []) {
-      const outline = document.createElementNS(
-        'http://www.w3.org/2000/svg',
-        'path',
-      );
-      outline.setAttribute('d', `${contour} Z`);
-      const length = outline.getTotalLength();
-      const count = Math.ceil(length / 2.5);
-      const front: Particle[] = [];
-      const back: Particle[] = [];
-      for (let i = 0; i < count; i++) {
-        const p = outline.getPointAtLength((i / count) * length);
-        front.push(point(p.x, p.y, 0.13));
-        back.push(point(p.x, p.y, -0.13));
-        if (i % 2 === 0)
-          for (let layer = -2; layer <= 2; layer++)
-            result.points.push(point(p.x, p.y, layer * 0.065));
-      }
-      result.contours.push(front, back);
-    }
+      rows.forEach((crossings, row) => {
+        const y = top + row * 3;
+        if (y >= Math.min(a.y, b.y) && y < Math.max(a.y, b.y))
+          crossings.push(a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y));
+      });
+    });
   }
-  return result;
+  rows.forEach((crossings, row) => {
+    const y = top + row * 3;
+    crossings.sort((a, b) => a - b);
+    for (let i = 0; i < crossings.length; i += 2) {
+      const first = left + Math.ceil((crossings[i] - left) / 3) * 3;
+      for (let x = first; x < crossings[i + 1]; x += 3)
+        points.push(point(x, y, -0.13), point(x, y, 0.13));
+    }
+  });
+  return { points };
 }
 
 function trace(shape: Sculpture, points: Particle[], closed = false) {
@@ -76,7 +105,6 @@ function trace(shape: Sculpture, points: Particle[], closed = false) {
   }
   samples.push(vertices[vertices.length - 1]);
   shape.points.push(...samples);
-  shape.contours.push(samples);
 }
 
 function ring(
@@ -95,12 +123,11 @@ function ring(
     return { x: x + Math.cos(angle) * r, y: y + Math.sin(angle) * r, z, glow };
   });
   shape.points.push(...points);
-  shape.contours.push(points);
 }
 
 function turntable() {
-  const deck: Sculpture = { points: [], contours: [] };
-  const record: Sculpture = { points: [], contours: [] };
+  const deck: Sculpture = { points: [] };
+  const record: Sculpture = { points: [] };
   // Rounded chassis, two rims, and vertical corner walls make the depth legible.
   const rim = (z: number) => {
     const points: Particle[] = [];
@@ -190,15 +217,22 @@ function turntable() {
   return { deck, record };
 }
 
-export function createSignalShapes() {
-  return { code: extrude(codeSymbol), ai: extrude(brandMark), ...turntable() };
+// Four decimal places retain subpixel precision even on the largest canvas.
+function coordinates({ points }: Sculpture) {
+  return points.map(({ x, y, z, glow = 1 }) => [
+    Number(x.toFixed(4)),
+    Number(y.toFixed(4)),
+    Number(z.toFixed(4)),
+    glow,
+  ]);
 }
 
-export function spinRecord(p: Particle, time: number): Particle {
-  const angle = time * 1.1;
+export function createSignalShape(shape: 'code' | 'mark' | 'vinyl') {
+  if (shape === 'vinyl') {
+    const { deck, record } = turntable();
+    return { points: coordinates(deck), record: coordinates(record) };
+  }
   return {
-    ...p,
-    x: -0.32 + p.x * Math.cos(angle) - p.y * Math.sin(angle),
-    y: p.x * Math.sin(angle) + p.y * Math.cos(angle),
+    points: coordinates(extrude(shape === 'code' ? codeSymbol : brandMark)),
   };
 }
