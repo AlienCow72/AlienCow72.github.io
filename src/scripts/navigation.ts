@@ -6,7 +6,6 @@ import type {
 const nav = document.querySelector<HTMLElement>('.site-links')!;
 const links = Array.from(nav.querySelectorAll('a'));
 const pill = nav.querySelector<HTMLElement>('.nav-pill')!;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let motion: Animation | undefined;
 
 function moveTo(link: HTMLAnchorElement) {
@@ -15,7 +14,6 @@ function moveTo(link: HTMLAnchorElement) {
   const from = pill.getBoundingClientRect();
   motion?.cancel();
   link.prepend(pill);
-  if (reduced.matches) return;
   const to = link.getBoundingClientRect();
   const style = getComputedStyle(pill);
   // WebKit can freeze a transformed layer when Astro moves the header.
@@ -33,8 +31,6 @@ function moveTo(link: HTMLAnchorElement) {
   return motion;
 }
 
-reduced.addEventListener('change', () => motion?.cancel());
-
 // Astro starts preparation synchronously on activation, before fetching HTML.
 document.addEventListener('astro:before-preparation', (event) => {
   const preparation = event as TransitionBeforePreparationEvent;
@@ -44,7 +40,7 @@ document.addEventListener('astro:before-preparation', (event) => {
   if (!slide) return;
 
   // Fetch immediately, but keep the destination's first paint out of the slide.
-  // A second click or a change to reduced motion can cancel the animation.
+  // A second click can cancel the animation.
   const settled = Promise.allSettled([slide.finished]);
   preparation.loader = async () => {
     await Promise.all([loader(), settled]);
